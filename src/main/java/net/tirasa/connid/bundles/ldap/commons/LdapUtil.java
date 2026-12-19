@@ -42,7 +42,7 @@ import org.identityconnectors.framework.common.objects.AttributeDelta;
 import org.identityconnectors.framework.common.objects.AttributeDeltaUtil;
 import org.identityconnectors.framework.common.objects.Name;
 
-public class LdapUtil {
+public final class LdapUtil {
 
     private static final String LDAP_BINARY_OPTION = ";binary";
 
@@ -50,9 +50,13 @@ public class LdapUtil {
     }
 
     /**
-     * @return @code true} if the names of the given LDAP attributes are equal. Deals with null values as a convenience.
+     * Compares the names of the given LDAP attributes. Deals with null values as a convenience.
+     *
+     * @param name1 the first attribute name.
+     * @param name2 the second attribute name.
+     * @return {@code true} if the names of the given LDAP attributes are equal.
      */
-    public static boolean attrNameEquals(String name1, String name2) {
+    public static boolean attrNameEquals(final String name1, final String name2) {
         if (name1 == null) {
             return name2 == null;
         }
@@ -60,16 +64,22 @@ public class LdapUtil {
     }
 
     /**
+     * Checks whether the attribute has the binary option.
+     *
+     * @param ldapAttrName the LDAP attribute name.
      * @return {@code true} if the attribute has the binary option, e.g., {@code userCertificate;binary}.
      */
-    public static boolean hasBinaryOption(String ldapAttrName) {
+    public static boolean hasBinaryOption(final String ldapAttrName) {
         return ldapAttrName.toLowerCase(Locale.US).endsWith(LDAP_BINARY_OPTION);
     }
 
     /**
      * Adds the binary option to the attribute if not present already.
+     *
+     * @param ldapAttrName the LDAP attribute name.
+     * @return the LDAP attribute name with the binary option.
      */
-    public static String addBinaryOption(String ldapAttrName) {
+    public static String addBinaryOption(final String ldapAttrName) {
         if (!hasBinaryOption(ldapAttrName)) {
             return ldapAttrName + LDAP_BINARY_OPTION;
         }
@@ -78,8 +88,11 @@ public class LdapUtil {
 
     /**
      * Removes the binary option from the attribute.
+     *
+     * @param ldapAttrName the LDAP attribute name.
+     * @return the LDAP attribute name without the binary option.
      */
-    public static String removeBinaryOption(String ldapAttrName) {
+    public static String removeBinaryOption(final String ldapAttrName) {
         if (hasBinaryOption(ldapAttrName)) {
             return ldapAttrName.substring(0, ldapAttrName.length() - LDAP_BINARY_OPTION.length());
         }
@@ -87,9 +100,13 @@ public class LdapUtil {
     }
 
     /**
-     * @return the value of the {@code ldapAttrName} parameter cast to a String.
+     * Returns the value of the given LDAP attribute cast to a String.
+     *
+     * @param ldapAttrs the LDAP attributes.
+     * @param ldapAttrName the LDAP attribute name.
+     * @return the attribute value cast to a String, or {@code null} if not found.
      */
-    public static String getStringAttrValue(Attributes ldapAttrs, String ldapAttrName) {
+    public static String getStringAttrValue(final Attributes ldapAttrs, final String ldapAttrName) {
         Attribute attr = ldapAttrs.get(ldapAttrName);
         if (attr != null) {
             try {
@@ -102,16 +119,22 @@ public class LdapUtil {
     }
 
     /**
-     * @return the <b>case insensitive</b> set of values of the {@code
-     * ldapAttrName} parameter cast to a String.
+     * Returns the <b>case insensitive</b> set of values of the given LDAP attribute cast to a String.
+     *
+     * @param ldapAttrs the LDAP attributes.
+     * @param ldapAttrName the LDAP attribute name.
+     * @return the set of attribute values cast to a String.
      */
-    public static Set<String> getStringAttrValues(Attributes ldapAttrs, String ldapAttrName) {
+    public static Set<String> getStringAttrValues(final Attributes ldapAttrs, final String ldapAttrName) {
         Set<String> result = new HashSet<>();
         addStringAttrValues(ldapAttrs, ldapAttrName, result);
         return result;
     }
 
-    public static void addStringAttrValues(Attributes ldapAttrs, String ldapAttrName, Set<String> toSet) {
+    public static void addStringAttrValues(
+            final Attributes ldapAttrs,
+            final String ldapAttrName,
+            final Set<String> toSet) {
         Attribute attr = ldapAttrs.get(ldapAttrName);
         if (attr == null) {
             return;
@@ -129,20 +152,22 @@ public class LdapUtil {
     /**
      * Escapes the given attribute value to the given {@code StringBuilder}.
      *
-     * @returns {@code true} iff anything was written to the builder.
+     * @param value the attribute value to escape.
+     * @param toBuilder the builder to append the escaped value to.
+     * @return {@code true} iff anything was written to the builder.
      */
-    public static boolean escapeAttrValue(Object value, StringBuilder toBuilder) {
+    public static boolean escapeAttrValue(final Object value, final StringBuilder toBuilder) {
         if (value == null) {
             return false;
         }
-        if (value instanceof byte[]) {
-            return escapeByteArrayAttrValue((byte[]) value, toBuilder);
+        if (value instanceof byte[] bytes) {
+            return escapeByteArrayAttrValue(bytes, toBuilder);
         } else {
             return escapeStringAttrValue(value.toString(), toBuilder);
         }
     }
 
-    private static boolean escapeByteArrayAttrValue(byte[] bytes, StringBuilder toBuilder) {
+    private static boolean escapeByteArrayAttrValue(final byte[] bytes, final StringBuilder toBuilder) {
         if (bytes.length == 0) {
             return false;
         }
@@ -157,7 +182,7 @@ public class LdapUtil {
         return true;
     }
 
-    private static boolean escapeStringAttrValue(String string, StringBuilder toBuilder) {
+    private static boolean escapeStringAttrValue(final String string, final StringBuilder toBuilder) {
         if (StringUtil.isEmpty(string)) {
             return false;
         }
@@ -186,7 +211,7 @@ public class LdapUtil {
         return true;
     }
 
-    public static LdapName quietCreateLdapName(String ldapName) {
+    public static LdapName quietCreateLdapName(final String ldapName) {
         try {
             return new LdapName(ldapName);
         } catch (InvalidNameException e) {
@@ -194,7 +219,7 @@ public class LdapUtil {
         }
     }
 
-    public static boolean isUnderContexts(LdapName entry, List<LdapName> contexts) {
+    public static boolean isUnderContexts(final LdapName entry, final List<LdapName> contexts) {
         for (LdapName context : contexts) {
             if (entry.startsWith(context)) {
                 return true;
@@ -221,7 +246,7 @@ public class LdapUtil {
         }
     }
 
-    public static String[] nullAsEmpty(String[] array) {
+    public static String[] nullAsEmpty(final String[] array) {
         if (array == null) {
             return new String[0];
         }
@@ -240,32 +265,32 @@ public class LdapUtil {
 
         private final Class<E> clazz;
 
-        public CheckedListByFilter(List list, Class<E> clazz) {
+        CheckedListByFilter(final List list, final Class<E> clazz) {
             this.clazz = clazz;
             this.list = list;
         }
 
-        private E cast(Object o) {
+        private E cast(final Object o) {
             return clazz.cast(o);
         }
 
         @Override
-        public boolean add(E o) {
+        public boolean add(final E o) {
             return list.add(o);
         }
 
         @Override
-        public void add(int index, E element) {
+        public void add(final int index, final E element) {
             list.add(index, element);
         }
 
         @Override
-        public boolean addAll(Collection<? extends E> c) {
+        public boolean addAll(final Collection<? extends E> c) {
             return list.addAll(c);
         }
 
         @Override
-        public boolean addAll(int index, Collection<? extends E> c) {
+        public boolean addAll(final int index, final Collection<? extends E> c) {
             return list.addAll(index, c);
         }
 
@@ -275,22 +300,22 @@ public class LdapUtil {
         }
 
         @Override
-        public boolean contains(Object o) {
+        public boolean contains(final Object o) {
             return list.contains(o);
         }
 
         @Override
-        public boolean containsAll(Collection<?> c) {
+        public boolean containsAll(final Collection<?> c) {
             return list.containsAll(c);
         }
 
         @Override
-        public E get(int index) {
+        public E get(final int index) {
             return cast(list.get(index));
         }
 
         @Override
-        public int indexOf(Object o) {
+        public int indexOf(final Object o) {
             return list.indexOf(o);
         }
 
@@ -305,7 +330,7 @@ public class LdapUtil {
         }
 
         @Override
-        public int lastIndexOf(Object o) {
+        public int lastIndexOf(final Object o) {
             return list.lastIndexOf(o);
         }
 
@@ -315,32 +340,32 @@ public class LdapUtil {
         }
 
         @Override
-        public ListIterator<E> listIterator(int index) {
+        public ListIterator<E> listIterator(final int index) {
             return new ListItr(list.listIterator(index));
         }
 
         @Override
-        public boolean remove(Object o) {
+        public boolean remove(final Object o) {
             return list.remove(o);
         }
 
         @Override
-        public E remove(int index) {
+        public E remove(final int index) {
             return cast(list.remove(index));
         }
 
         @Override
-        public boolean removeAll(Collection<?> c) {
+        public boolean removeAll(final Collection<?> c) {
             return list.removeAll(c);
         }
 
         @Override
-        public boolean retainAll(Collection<?> c) {
+        public boolean retainAll(final Collection<?> c) {
             return list.retainAll(c);
         }
 
         @Override
-        public E set(int index, E element) {
+        public E set(final int index, final E element) {
             return cast(list.set(index, element));
         }
 
@@ -350,7 +375,7 @@ public class LdapUtil {
         }
 
         @Override
-        public List<E> subList(int fromIndex, int toIndex) {
+        public List<E> subList(final int fromIndex, final int toIndex) {
             return list.subList(fromIndex, toIndex);
         }
 
@@ -360,7 +385,7 @@ public class LdapUtil {
         }
 
         @Override
-        public <T> T[] toArray(T[] a) {
+        public <T> T[] toArray(final T[] a) {
             Object[] result = list.toArray(a);
             for (Object o : result) {
                 cast(o);
@@ -369,7 +394,7 @@ public class LdapUtil {
         }
 
         @Override
-        public boolean equals(Object obj) {
+        public boolean equals(final Object obj) {
             return list.equals(obj);
         }
 
@@ -387,7 +412,7 @@ public class LdapUtil {
 
             private final Iterator iter;
 
-            public Itr(Iterator iter) {
+            Itr(final Iterator iter) {
                 this.iter = iter;
             }
 
@@ -407,7 +432,7 @@ public class LdapUtil {
             }
 
             @Override
-            public boolean equals(Object obj) {
+            public boolean equals(final Object obj) {
                 return iter.equals(obj);
             }
 
@@ -426,12 +451,12 @@ public class LdapUtil {
 
             private final ListIterator iter;
 
-            public ListItr(ListIterator iter) {
+            ListItr(final ListIterator iter) {
                 this.iter = iter;
             }
 
             @Override
-            public void add(E o) {
+            public void add(final E o) {
                 iter.add(o);
             }
 
@@ -471,12 +496,12 @@ public class LdapUtil {
             }
 
             @Override
-            public void set(E o) {
+            public void set(final E o) {
                 iter.set(o);
             }
 
             @Override
-            public boolean equals(Object obj) {
+            public boolean equals(final Object obj) {
                 return iter.equals(obj);
             }
 

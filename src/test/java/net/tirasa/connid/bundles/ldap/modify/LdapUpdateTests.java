@@ -32,13 +32,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import net.tirasa.connid.bundles.ldap.LdapConfiguration;
+import net.tirasa.connid.bundles.ldap.LdapConnectorTestBase;
+import net.tirasa.connid.bundles.ldap.MyStatusManagement;
+import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.IOUtil;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.api.ConnectorFacade;
 import org.identityconnectors.framework.common.objects.Attribute;
 import org.identityconnectors.framework.common.objects.AttributeBuilder;
+import org.identityconnectors.framework.common.objects.AttributeDelta;
+import org.identityconnectors.framework.common.objects.AttributeDeltaBuilder;
 import org.identityconnectors.framework.common.objects.ConnectorObject;
 import org.identityconnectors.framework.common.objects.Name;
 import org.identityconnectors.framework.common.objects.ObjectClass;
@@ -46,12 +52,6 @@ import org.identityconnectors.framework.common.objects.OperationOptions;
 import org.identityconnectors.framework.common.objects.OperationOptionsBuilder;
 import org.identityconnectors.framework.common.objects.OperationalAttributes;
 import org.identityconnectors.framework.common.objects.Uid;
-import net.tirasa.connid.bundles.ldap.LdapConfiguration;
-import net.tirasa.connid.bundles.ldap.LdapConnectorTestBase;
-import net.tirasa.connid.bundles.ldap.MyStatusManagement;
-import org.identityconnectors.common.CollectionUtil;
-import org.identityconnectors.framework.common.objects.AttributeDelta;
-import org.identityconnectors.framework.common.objects.AttributeDeltaBuilder;
 import org.identityconnectors.test.common.TestHelpers;
 import org.junit.jupiter.api.Test;
 
@@ -76,7 +76,7 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
         facade.update(
                 ObjectClass.ACCOUNT,
                 bugs.getUid(),
-                Collections.singleton(AttributeBuilder.build("telephoneNumber", NUMBER1)),
+                Set.of(AttributeBuilder.build("telephoneNumber", NUMBER1)),
                 null);
 
         OperationOptions options = new OperationOptionsBuilder().setAttributesToGet("telephoneNumber").build();
@@ -88,8 +88,8 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
 
         // 2. updateDelta with values to add and to remove
         AttributeDelta delta = AttributeDeltaBuilder.build(
-                "telephoneNumber", Collections.singletonList(NUMBER2), Collections.singletonList(NUMBER1));
-        facade.updateDelta(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(delta), null);
+                "telephoneNumber", List.of(NUMBER2), List.of(NUMBER1));
+        facade.updateDelta(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(delta), null);
 
         bugs = facade.getObject(ObjectClass.ACCOUNT, bugs.getUid(), options);
         numberAttr = bugs.getAttributeByName("telephoneNumber").getValue();
@@ -98,8 +98,8 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
 
         // 3. updateDelta with values to add
         delta = AttributeDeltaBuilder.build(
-                "telephoneNumber", Collections.singletonList(NUMBER1), Collections.emptyList());
-        facade.updateDelta(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(delta), null);
+                "telephoneNumber", List.of(NUMBER1), List.of());
+        facade.updateDelta(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(delta), null);
 
         bugs = facade.getObject(ObjectClass.ACCOUNT, bugs.getUid(), options);
         numberAttr = bugs.getAttributeByName("telephoneNumber").getValue();
@@ -126,7 +126,9 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
         assertTrue(numberAttr.contains(NUMBER3));
 
         assertDoesNotThrow(() -> facade.authenticate(ObjectClass.ACCOUNT, BUGS_BUNNY_UID, newPwd, null));
-        facade.removeAttributeValues(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(telephoneAttr), null);
+        GuardedString oldPwd = new GuardedString("carrot".toCharArray());
+        facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(AttributeBuilder.buildPassword(oldPwd)), null);
+        facade.removeAttributeValues(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(telephoneAttr), null);
     }
 
     @Test
@@ -137,7 +139,7 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
         Attribute number1 = AttributeBuilder.build("telephoneNumber", NUMBER1);
 
         Uid newUid = facade.addAttributeValues(
-                ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(number1), null);
+                ObjectClass.ACCOUNT, bugs.getUid(), Set.of(number1), null);
 
         OperationOptionsBuilder builder = new OperationOptionsBuilder();
         builder.setAttributesToGet("telephoneNumber");
@@ -149,7 +151,7 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
         assertEquals(1, numberAttr.size());
 
         Attribute number2 = AttributeBuilder.build("telephoneNumber", NUMBER2);
-        newUid = facade.addAttributeValues(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(number2), null);
+        newUid = facade.addAttributeValues(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(number2), null);
 
         bugs = facade.getObject(ObjectClass.ACCOUNT, newUid, options);
         numberAttr = bugs.getAttributeByName("telephoneNumber").getValue();
@@ -193,13 +195,13 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
         ConnectorObject bugs = searchByAttribute(facade, ObjectClass.ACCOUNT, new Name(BUGS_BUNNY_DN));
 
         Name name = new Name(DAFFY_DUCK_DN);
-        Uid newUid = facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(name), null);
+        Uid newUid = facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(name), null);
 
         // Since they are both the entry DN.
         assertEquals(name.getNameValue(), newUid.getUidValue());
         ConnectorObject daffy = facade.getObject(ObjectClass.ACCOUNT, newUid, null);
         assertEquals(name, daffy.getName());
-        facade.update(ObjectClass.ACCOUNT, newUid, Collections.singleton(new Name(BUGS_BUNNY_DN)), null);
+        facade.update(ObjectClass.ACCOUNT, newUid, Set.of(new Name(BUGS_BUNNY_DN)), null);
     }
 
     @Test
@@ -209,11 +211,11 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
                 new Name(BUGS_BUNNY_DN));
 
         Attribute number = AttributeBuilder.build("telephoneNumber", NUMBER1);
-        facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(number), null);
+        facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(number), null);
 
         Attribute noNumber = AttributeBuilder.build("telephoneNumber");
         assertNull(noNumber.getValue());
-        Uid newUid = facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(noNumber), null);
+        Uid newUid = facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(noNumber), null);
 
         OperationOptionsBuilder builder = new OperationOptionsBuilder();
         builder.setAttributesToGet("telephoneNumber");
@@ -229,11 +231,11 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
 
         byte[] certificate = IOUtil.getResourceAsBytes(LdapUpdateTests.class, "certificate.cert");
         Attribute certAttr = AttributeBuilder.build("userCertificate", certificate);
-        Uid newUid = facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(certAttr), null);
+        Uid newUid = facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(certAttr), null);
 
         byte[] photo = IOUtil.getResourceAsBytes(LdapUpdateTests.class, "photo.jpg");
         Attribute photoAttr = AttributeBuilder.build("jpegPhoto", photo);
-        newUid = facade.addAttributeValues(ObjectClass.ACCOUNT, newUid, Collections.singleton(photoAttr), null);
+        newUid = facade.addAttributeValues(ObjectClass.ACCOUNT, newUid, Set.of(photoAttr), null);
 
         OperationOptionsBuilder builder = new OperationOptionsBuilder();
         builder.setAttributesToGet("userCertificate", "jpegPhoto");
@@ -255,7 +257,7 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
 
         GuardedString password = new GuardedString("shotgun".toCharArray());
         Attribute pwdAttr = AttributeBuilder.buildPassword(password);
-        facade.update(ObjectClass.ACCOUNT, elmer.getUid(), Collections.singleton(pwdAttr), null);
+        facade.update(ObjectClass.ACCOUNT, elmer.getUid(), Set.of(pwdAttr), null);
 
         // Now test that the user can login with the new password and execute an operation.
         LdapConfiguration config = newConfiguration();
@@ -266,7 +268,7 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
         List<ConnectorObject> objects = TestHelpers.searchToList(facade, new ObjectClass("organization"), null);
         assertNotNull(findByAttribute(objects, Name.NAME, ACME_DN));
         Attribute noPwd = AttributeBuilder.build(OperationalAttributes.PASSWORD_NAME);
-        facade.update(ObjectClass.ACCOUNT, elmer.getUid(), Collections.singleton(noPwd), null);
+        facade.update(ObjectClass.ACCOUNT, elmer.getUid(), Set.of(noPwd), null);
     }
 
     @Test
@@ -280,7 +282,7 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
 
         GuardedString password = new GuardedString("cabbage".toCharArray());
         Attribute pwdAttr = AttributeBuilder.buildPassword(password);
-        facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(pwdAttr), null);
+        facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(pwdAttr), null);
 
         // Now test that the user can login with the new password and execute an operation.
         config.setCredentials(password);
@@ -288,7 +290,7 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
         ConnectorObject elmer = searchByAttribute(facade, ObjectClass.ACCOUNT, new Name(ELMER_FUDD_DN));
         assertNotNull(elmer);
         Attribute oldPwdAttr = AttributeBuilder.buildPassword(carrotPwd);
-        facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(oldPwdAttr), null);
+        facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(oldPwdAttr), null);
     }
 
     @Test
@@ -307,7 +309,7 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
         ConnectorObject bugs = searchByAttribute(facade, ObjectClass.ACCOUNT, new Name(BUGS_BUNNY_DN));
 
         Attribute status = AttributeBuilder.buildEnabled(false);
-        Uid uid = facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(status), null);
+        Uid uid = facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(status), null);
         assertNotNull(uid);
 
         ConnectorObject obj = facade.getObject(ObjectClass.ACCOUNT, uid, null);
@@ -319,7 +321,7 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
         assertFalse((Boolean) status.getValue().get(0));
 
         status = AttributeBuilder.buildEnabled(true);
-        uid = facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Collections.singleton(status), null);
+        uid = facade.update(ObjectClass.ACCOUNT, bugs.getUid(), Set.of(status), null);
         assertNotNull(uid);
 
         obj = facade.getObject(ObjectClass.ACCOUNT, uid, null);
@@ -347,6 +349,6 @@ public class LdapUpdateTests extends LdapConnectorTestBase {
         ConnectorObject renameTwo = facade.getObject(ObjectClass.ACCOUNT, newUid, builder.build());
         assertEquals(name, renameTwo.getName());
         assertEquals("rename.two", renameTwo.getAttributeByName("uid").getValue().get(0));
-        facade.update(ObjectClass.ACCOUNT, newUid, Collections.singleton(rename1), null);
+        facade.update(ObjectClass.ACCOUNT, newUid, Set.of(rename1), null);
     }
 }

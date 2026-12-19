@@ -42,7 +42,7 @@ public abstract class StatusManagement {
      * @param status enabled or not
      * @param attributes entity ldap attributes.
      */
-    public abstract void setStatus(final boolean status, final Attributes attributes);
+    public abstract void setStatus(boolean status, Attributes attributes);
 
     /**
      * Implements this method to alter information given by input parameters in
@@ -51,15 +51,15 @@ public abstract class StatusManagement {
      * @param status enabled or not
      * @param modifications update delta attributes.
      */
-    public abstract void setStatus(final boolean status, final Set<AttributeDelta> modifications);
+    public abstract void setStatus(boolean status, Set<AttributeDelta> modifications);
 
     /**
      * Implement this method to retrieve user status from the given parameters.
      *
      * @param attributes entity ldap attributes.
-     * @return TRUE if users is enable, FALS if disabled, null for no status found.
+     * @return {@code true} if the user is enabled, {@code false} if disabled, {@code null} for no status found.
      */
-    public abstract Boolean getStatus(final Attributes attributes);
+    public abstract Boolean getStatus(Attributes attributes);
 
     /**
      * Provide all the ldap attributes needed to know the entity status.
@@ -69,7 +69,7 @@ public abstract class StatusManagement {
      */
     public abstract Set<String> getOperationalAttributes();
 
-    public static StatusManagement getInstance(String className) {
+    public static StatusManagement getInstance(final String className) {
         if (INSTANCE == null || !INSTANCE.getClass().getName().equals(className)) {
             if (StringUtil.isNotBlank(className)) {
                 try {

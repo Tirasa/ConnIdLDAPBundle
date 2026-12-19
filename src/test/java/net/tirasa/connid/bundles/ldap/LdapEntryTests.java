@@ -25,28 +25,27 @@ package net.tirasa.connid.bundles.ldap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import net.tirasa.connid.bundles.ldap.commons.LdapEntry;
-
 import javax.naming.directory.BasicAttribute;
 import javax.naming.directory.BasicAttributes;
+import net.tirasa.connid.bundles.ldap.commons.LdapEntry;
 import org.junit.jupiter.api.Test;
 
 public class LdapEntryTests {
 
     @Test
     public void entryDNAttribute() throws Exception {
-        final String NAME = "uid=admin";
-        final String BASE = "dc=example,dc=com";
-        final String ENTRY_DN = NAME + "," + BASE;
-        final String OTHER_ENTRY_DN = "uid=nothing,dc=example,dc=com";
+        final String name = "uid=admin";
+        final String base = "dc=example,dc=com";
+        final String entryDn = name + "," + base;
+        final String otherEntryDn = "uid=nothing,dc=example,dc=com";
 
         BasicAttributes attrs = new BasicAttributes(false);
-        attrs.put(new BasicAttribute("entryDN", OTHER_ENTRY_DN));
+        attrs.put(new BasicAttribute("entryDN", otherEntryDn));
         attrs.put(new BasicAttribute("cn", "Common Name"));
-        LdapEntry entry = LdapEntry.create(NAME + "," + BASE, attrs);
+        LdapEntry entry = LdapEntry.create(name + "," + base, attrs);
 
         assertEquals("Common Name", entry.getAttributes().get("cn").get());
-        assertEquals(ENTRY_DN, entry.getAttributes().get("dn").get());
-        assertEquals(ENTRY_DN, entry.getAttributes().get("entryDN").get());
+        assertEquals(entryDn, entry.getAttributes().get("dn").get());
+        assertEquals(entryDn, entry.getAttributes().get("entryDN").get());
     }
 }

@@ -24,7 +24,7 @@
 package net.tirasa.connid.bundles.ldap.commons;
 
 /**
- * Uses the <tt>ds-pwp-account-disabled</tt> attribute to implement enable/disable.
+ * Uses the {@code ds-pwp-account-disabled} attribute to implement enable/disable.
  *
  * Setting the attribute ds-pwp-account-disabled to true will disable a users account and prevent
  * them from binding to the directory.

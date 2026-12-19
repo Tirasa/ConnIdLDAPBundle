@@ -26,13 +26,13 @@ package net.tirasa.connid.bundles.ldap.modify;
 import java.util.List;
 import java.util.Set;
 import javax.naming.NamingException;
+import net.tirasa.connid.bundles.ldap.LdapConnection;
+import net.tirasa.connid.bundles.ldap.commons.GroupHelper.GroupMembership;
+import net.tirasa.connid.bundles.ldap.commons.LdapModifyOperation;
+import net.tirasa.connid.bundles.ldap.search.LdapSearches;
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
 import org.identityconnectors.framework.common.objects.ObjectClass;
 import org.identityconnectors.framework.common.objects.Uid;
-import net.tirasa.connid.bundles.ldap.LdapConnection;
-import net.tirasa.connid.bundles.ldap.commons.LdapModifyOperation;
-import net.tirasa.connid.bundles.ldap.commons.GroupHelper.GroupMembership;
-import net.tirasa.connid.bundles.ldap.search.LdapSearches;
 
 public class LdapDelete extends LdapModifyOperation {
 
@@ -40,7 +40,7 @@ public class LdapDelete extends LdapModifyOperation {
 
     protected final Uid uid;
 
-    public LdapDelete(LdapConnection conn, ObjectClass oclass, Uid uid) {
+    public LdapDelete(final LdapConnection conn, final ObjectClass oclass, final Uid uid) {
         super(conn);
         this.oclass = oclass;
         this.uid = uid;

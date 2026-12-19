@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.HashSet;
 import java.util.Set;
+import net.tirasa.connid.bundles.ldap.LdapConnectorTestBase;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.api.ConnectorFacade;
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
@@ -36,7 +37,6 @@ import org.identityconnectors.framework.common.objects.AttributeBuilder;
 import org.identityconnectors.framework.common.objects.ConnectorObject;
 import org.identityconnectors.framework.common.objects.Name;
 import org.identityconnectors.framework.common.objects.ObjectClass;
-import net.tirasa.connid.bundles.ldap.LdapConnectorTestBase;
 import org.junit.jupiter.api.Test;
 
 public class LdapDeleteTests extends LdapConnectorTestBase {
@@ -52,7 +52,7 @@ public class LdapDeleteTests extends LdapConnectorTestBase {
 
     @Test
     public void cannotDeleteNonEmptyDN() {
-        // TODO: not sure this is the right behavior. Perhaps should instead
+        // TODO not sure this is the right behavior. Perhaps should instead
         // recursively delete everything under the deleted entry.
         ConnectorFacade facade = newFacade();
         ObjectClass oclass = new ObjectClass("organization");

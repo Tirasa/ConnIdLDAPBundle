@@ -85,12 +85,12 @@ public class LdapConnector implements
     }
 
     @Override
-    public void init(Configuration cfg) {
+    public void init(final Configuration cfg) {
         config = (LdapConfiguration) cfg;
         config.validate();
         Class<? extends LdapSyncStrategy> syncStrategyClass = config.getSyncStrategyClass();
         Class<? extends LdapConnection> connectionClass = config.getConnectionClass();
-        
+
         try {
             conn = connectionClass.getConstructor(LdapConfiguration.class).newInstance(config);
         } catch (Exception e) {

@@ -23,7 +23,6 @@
  */
 package net.tirasa.connid.bundles.ldap;
 
-import com.sun.jndi.ldap.ctl.PasswordExpiredResponseControl;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -50,7 +49,6 @@ import org.identityconnectors.common.Pair;
 import org.identityconnectors.common.StringUtil;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.common.security.GuardedString;
-import org.identityconnectors.common.security.GuardedString.Accessor;
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
 import org.identityconnectors.framework.common.exceptions.ConnectorSecurityException;
 import org.identityconnectors.framework.common.exceptions.InvalidCredentialException;
@@ -58,7 +56,7 @@ import org.identityconnectors.framework.common.exceptions.PasswordExpiredExcepti
 
 public class LdapConnection {
 
-    // TODO: SASL authentication, "dn:entryDN" user name.
+    // TODO SASL authentication, "dn:entryDN" user name.
     // The LDAP attributes with a byte array syntax.
     private static final Set<String> LDAP_BINARY_SYNTAX_ATTRS;
     // The LDAP attributes which require the binary option for transfer.
@@ -114,12 +112,12 @@ public class LdapConnection {
 
     protected ServerType serverType;
 
-    public LdapConnection(LdapConfiguration config) {
+    public LdapConnection(final LdapConfiguration config) {
         this.config = config;
         schema = new LdapSchema(this);
     }
 
-    public String format(String key, String dflt, Object... args) {
+    public String format(final String key, final String dflt, final Object... args) {
         return config.getConnectorMessages().format(key, dflt, args);
     }
 
@@ -137,7 +135,7 @@ public class LdapConnection {
         return initCtx;
     }
 
-    protected Pair<LdapContext, StartTlsResponse> connect(String principal, GuardedString credentials) {
+    protected Pair<LdapContext, StartTlsResponse> connect(final String principal, final GuardedString credentials) {
         Pair<AuthenticationResult, Pair<LdapContext, StartTlsResponse>> pair = createContext(principal, credentials);
         if (pair.getKey().getType().equals(AuthenticationResultType.SUCCESS)) {
             return pair.getValue();
@@ -146,12 +144,12 @@ public class LdapConnection {
         throw new IllegalStateException("Should never get here");
     }
 
-    protected Pair<AuthenticationResult, Pair<LdapContext, StartTlsResponse>> createContext(String principal,
-            GuardedString credentials) {
+    protected Pair<AuthenticationResult, Pair<LdapContext, StartTlsResponse>> createContext(final String principal,
+            final GuardedString credentials) {
         final List<Pair<AuthenticationResult, Pair<LdapContext, StartTlsResponse>>> result =
-                new ArrayList<Pair<AuthenticationResult, Pair<LdapContext, StartTlsResponse>>>(1);
+                new ArrayList<>(1);
 
-        final Hashtable<Object, Object> env = new Hashtable<Object, Object>();
+        final Hashtable<Object, Object> env = new Hashtable<>();
         env.put(Context.INITIAL_CONTEXT_FACTORY, LDAP_CTX_FACTORY);
         env.put(Context.PROVIDER_URL, getLdapUrls());
         env.put(Context.REFERRAL, "follow");
@@ -168,17 +166,13 @@ public class LdapConnection {
         if (StringUtil.isNotBlank(principal)) {
             env.put(Context.SECURITY_PRINCIPAL, principal);
             if (credentials != null) {
-                credentials.access(new Accessor() {
-
-                    @Override
-                    public void access(final char[] clearChars) {
-                        if (clearChars == null || clearChars.length == 0) {
-                            throw new InvalidCredentialException("Password is blank");
-                        }
-                        env.put(Context.SECURITY_CREDENTIALS, clearChars);
-                        // Connect while in the accessor, otherwise clearChars will be cleared.
-                        result.add(createContext(env));
+                credentials.access(clearChars -> {
+                    if (clearChars == null || clearChars.length == 0) {
+                        throw new InvalidCredentialException("Password is blank");
                     }
+                    env.put(Context.SECURITY_CREDENTIALS, clearChars);
+                    // Connect while in the accessor, otherwise clearChars will be cleared.
+                    result.add(createContext(env));
                 });
                 assert !result.isEmpty();
             } else {
@@ -228,7 +222,7 @@ public class LdapConnection {
                             AuthenticationResultType.PASSWORD_EXPIRED);
                 }
             }
-            // TODO: process Password Policy control.
+            // TODO process Password Policy control.
         } catch (AuthenticationException e) {
             String message = e.getMessage().toLowerCase();
             if (message.contains("password expired")) { // Sun DS.
@@ -248,14 +242,15 @@ public class LdapConnection {
             assert context != null;
             authnResult = new AuthenticationResult(AuthenticationResultType.SUCCESS);
         }
-        return new Pair<AuthenticationResult, Pair<LdapContext, StartTlsResponse>>(authnResult,
-                new Pair<LdapContext, StartTlsResponse>(context, tlsContext));
+        return new Pair<>(authnResult, new Pair<>(context, tlsContext));
     }
 
-    protected static boolean hasPasswordExpiredControl(Control[] controls) {
+    private static final String PASSWORD_EXPIRED_RESPONSE_CONTROL_OID = "2.16.840.1.113730.3.4.4";
+
+    protected static boolean hasPasswordExpiredControl(final Control[] controls) {
         if (controls != null) {
             for (Control control : controls) {
-                if (control instanceof PasswordExpiredResponseControl) {
+                if (PASSWORD_EXPIRED_RESPONSE_CONTROL_OID.equals(control.getID())) {
                     return true;
                 }
             }
@@ -278,13 +273,13 @@ public class LdapConnection {
 
     public void close() {
         try {
-            quietClose(new Pair<LdapContext, StartTlsResponse>(initCtx, tlsCtx));
+            quietClose(new Pair<>(initCtx, tlsCtx));
         } finally {
             initCtx = null;
         }
     }
 
-    protected static void quietClose(Pair<LdapContext, StartTlsResponse> ctxPair) {
+    protected static void quietClose(final Pair<LdapContext, StartTlsResponse> ctxPair) {
         try {
             if (ctxPair != null) {
                 // first close TLS connection, if any
@@ -319,7 +314,7 @@ public class LdapConnection {
         }
     }
 
-    public AuthenticationResult authenticate(String entryDN, GuardedString password) {
+    public AuthenticationResult authenticate(final String entryDN, final GuardedString password) {
         assert entryDN != null;
         LOG.ok("Attempting to authenticate {0}", entryDN);
         Pair<AuthenticationResult, Pair<LdapContext, StartTlsResponse>> pair = createContext(entryDN, password);
@@ -344,7 +339,10 @@ public class LdapConnection {
     }
 
     /**
-     * Returns {@code} true if the control with the given OID is supported by the server.
+     * Returns {@code true} if the control with the given OID is supported by the server.
+     *
+     * @param oid the control OID.
+     * @return {@code true} if the control is supported by the server.
      */
     public boolean supportsControl(final String oid) {
         return getSupportedControls().contains(oid);
@@ -358,7 +356,7 @@ public class LdapConnection {
                         Collections.unmodifiableSet(LdapUtil.getStringAttrValues(attrs, "supportedControl"));
             } catch (NamingException e) {
                 LOG.warn(e, "Exception while retrieving the supported controls");
-                supportedControls = Collections.emptySet();
+                supportedControls = Set.of();
             }
         }
         return supportedControls;
@@ -390,11 +388,11 @@ public class LdapConnection {
         return ServerType.UNKNOWN;
     }
 
-    public boolean needsBinaryOption(String attrName) {
+    public boolean needsBinaryOption(final String attrName) {
         return LDAP_BINARY_OPTION_ATTRS.contains(attrName);
     }
 
-    public boolean isBinarySyntax(String attrName) {
+    public boolean isBinarySyntax(final String attrName) {
         return LDAP_BINARY_SYNTAX_ATTRS.contains(attrName);
     }
 
@@ -403,20 +401,20 @@ public class LdapConnection {
         SUCCESS {
 
             @Override
-            public void propagate(Exception cause) {
+            public void propagate(final Exception cause) {
             }
         },
         PASSWORD_EXPIRED {
 
             @Override
-            public void propagate(Exception cause) {
+            public void propagate(final Exception cause) {
                 throw new PasswordExpiredException(cause);
             }
         },
         FAILED {
 
             @Override
-            public void propagate(Exception cause) {
+            public void propagate(final Exception cause) {
                 throw new ConnectorSecurityException(cause);
             }
         };
@@ -430,11 +428,11 @@ public class LdapConnection {
 
         protected final Exception cause;
 
-        public AuthenticationResult(AuthenticationResultType type) {
+        public AuthenticationResult(final AuthenticationResultType type) {
             this(type, null);
         }
 
-        public AuthenticationResult(AuthenticationResultType type, Exception cause) {
+        public AuthenticationResult(final AuthenticationResultType type, final Exception cause) {
             assert type != null;
             this.type = type;
             this.cause = cause;

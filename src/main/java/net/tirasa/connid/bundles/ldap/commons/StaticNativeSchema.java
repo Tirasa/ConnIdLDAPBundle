@@ -1,18 +1,18 @@
-/* 
+/*
  * ====================
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS HEADER.
- * 
+ *
  * Copyright 2008-2009 Sun Microsystems, Inc. All rights reserved.
- * 
+ *
  * The contents of this file are subject to the terms of the Common Development
  * and Distribution License("CDDL") (the "License").  You may not use this file
  * except in compliance with the License.
- * 
+ *
  * You can obtain a copy of the License at
  * http://opensource.org/licenses/cddl1.php
  * See the License for the specific language governing permissions and limitations
  * under the License.
- * 
+ *
  * When distributing the Covered Code, include this CDDL Header Notice in each file
  * and include the License file at http://opensource.org/licenses/cddl1.php.
  * If applicable, add the following below this CDDL Header, with the fields
@@ -22,9 +22,6 @@
  * Portions Copyrighted 2011 ConnId.
  */
 package net.tirasa.connid.bundles.ldap.commons;
-
-import static java.util.Collections.emptySet;
-import static java.util.Collections.singleton;
 
 import java.util.Set;
 
@@ -39,22 +36,22 @@ import java.util.Set;
 public class StaticNativeSchema implements LdapNativeSchema {
 
     public Set<String> getStructuralObjectClasses() {
-        return emptySet();
+        return Set.of();
     }
 
-    public Set<String> getRequiredAttributes(String ldapClass) {
-        return emptySet();
+    public Set<String> getRequiredAttributes(final String ldapClass) {
+        return Set.of();
     }
 
-    public Set<String> getOptionalAttributes(String ldapClass) {
-        return emptySet();
+    public Set<String> getOptionalAttributes(final String ldapClass) {
+        return Set.of();
     }
 
-    public Set<String> getEffectiveObjectClasses(String ldapClass) {
-        return singleton(ldapClass);
+    public Set<String> getEffectiveObjectClasses(final String ldapClass) {
+        return Set.of(ldapClass);
     }
 
-    public LdapAttributeType getAttributeDescription(String ldapAttrName) {
+    public LdapAttributeType getAttributeDescription(final String ldapAttrName) {
         return null;
     }
 }

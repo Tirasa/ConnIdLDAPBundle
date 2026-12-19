@@ -35,16 +35,16 @@ public class GuardedPasswordAttributeTests {
 
     @Test
     public void access() throws NamingException {
-        String PASSWORD = "\u011b\u0161\u010d\u0159\u017e\u00fd\u00e1\u00ed\u00e9"; // Czech characters ;-)
+        String password = "\u011b\u0161\u010d\u0159\u017e\u00fd\u00e1\u00ed\u00e9"; // Czech characters ;-)
 
         GuardedPasswordAttribute pwdAttr =
-                GuardedPasswordAttribute.create("userPassword", new GuardedString(PASSWORD.toCharArray()));
+                GuardedPasswordAttribute.create("userPassword", new GuardedString(password.toCharArray()));
         final Attribute[] attribute = { null };
 
         pwdAttr.access(passwordAttribute -> {
             assertEquals("userPassword", passwordAttribute.getID());
             try {
-                assertEquals(PASSWORD, new String((byte[]) passwordAttribute.get(), StandardCharsets.UTF_8));
+                assertEquals(password, new String((byte[]) passwordAttribute.get(), StandardCharsets.UTF_8));
             } catch (NamingException e) {
                 throw new RuntimeException(e);
             }

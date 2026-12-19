@@ -24,26 +24,22 @@
 package net.tirasa.connid.bundles.ldap.search;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 import javax.naming.NamingException;
 import javax.naming.directory.SearchControls;
 import javax.naming.ldap.LdapContext;
 import javax.naming.ldap.PagedResultsControl;
-import com.sun.jndi.ldap.ctl.VirtualListViewControl;
-
-import org.identityconnectors.framework.common.objects.OperationOptions;
-
 import net.tirasa.connid.bundles.ldap.LdapConnection;
+import org.identityconnectors.framework.common.objects.OperationOptions;
 
 public abstract class LdapSearchStrategy {
 
     public abstract void doSearch(
-            final LdapContext initCtx,
-            final List<String> baseDNs,
-            final String query,
-            final SearchControls searchControls,
-            final LdapSearchResultsHandler handler)
+            LdapContext initCtx,
+            List<String> baseDNs,
+            String query,
+            SearchControls searchControls,
+            LdapSearchResultsHandler handler)
             throws IOException, NamingException;
 
     protected static String searchControlsToString(final SearchControls controls) {
@@ -52,7 +48,7 @@ public abstract class LdapSearchStrategy {
         builder.append("SearchControls: {returningAttributes=");
         String[] attrs = controls.getReturningAttributes();
 
-        builder.append(attrs == null ? "null" : Arrays.asList(attrs));
+        builder.append(attrs == null ? "null" : List.of(attrs));
 
         builder.append(", scope=");
         switch (controls.getSearchScope()) {
@@ -73,7 +69,9 @@ public abstract class LdapSearchStrategy {
         return builder.toString();
     }
 
-    public static Class<? extends LdapSearchStrategy> getSearchStrategy(LdapConnection conn, OperationOptions options) {
+    public static Class<? extends LdapSearchStrategy> getSearchStrategy(
+            final LdapConnection conn,
+            final OperationOptions options) {
         Class<? extends LdapSearchStrategy> clazz = DefaultSearchStrategy.class;
         if (options.getPageSize() != null) {
             if (conn.getConfiguration().isUseVlvControls() && conn.supportsControl(VirtualListViewControl.OID)) {

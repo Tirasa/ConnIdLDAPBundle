@@ -35,7 +35,6 @@ import net.tirasa.connid.bundles.ldap.commons.LdapModifyOperation;
 import net.tirasa.connid.bundles.ldap.commons.LdapUtil;
 import net.tirasa.connid.bundles.ldap.commons.StatusManagement;
 import net.tirasa.connid.bundles.ldap.schema.GuardedPasswordAttribute;
-import net.tirasa.connid.bundles.ldap.schema.GuardedPasswordAttribute.Accessor;
 import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
 import org.identityconnectors.framework.common.objects.Attribute;
@@ -104,7 +103,7 @@ public class LdapCreate extends LdapModifyOperation {
                 }
             } else {
                 ldapAttr = conn.getSchema().encodeAttribute(oclass, attr);
-                // Do not send empty attributes. 
+                // Do not send empty attributes.
                 // The server complains for "uniqueMember", for example.
                 if (ldapAttr != null && ldapAttr.size() > 0) {
                     ldapAttrs.put(ldapAttr);
@@ -123,14 +122,10 @@ public class LdapCreate extends LdapModifyOperation {
 
         String[] entryDN = { null };
         if (pwdAttr != null) {
-            pwdAttr.access(new Accessor() {
-
-                @Override
-                public void access(javax.naming.directory.Attribute passwordAttr) {
-                    hashPassword(passwordAttr, null);
-                    ldapAttrs.put(passwordAttr);
-                    entryDN[0] = conn.getSchema().create(oclass, nameAttr, ldapAttrs);
-                }
+            pwdAttr.access(passwordAttr -> {
+                hashPassword(passwordAttr, null);
+                ldapAttrs.put(passwordAttr);
+                entryDN[0] = conn.getSchema().create(oclass, nameAttr, ldapAttrs);
             });
         } else {
             entryDN[0] = conn.getSchema().create(oclass, nameAttr, ldapAttrs);

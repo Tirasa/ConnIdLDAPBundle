@@ -53,7 +53,7 @@ public class PasswordDecryptor {
 
     private final int blockSize;
 
-    public PasswordDecryptor(byte[] desedeKey, byte[] iv) {
+    public PasswordDecryptor(final byte[] desedeKey, final byte[] iv) {
         Assertions.nullCheck(desedeKey, "desedeKey");
         Assertions.nullCheck(iv, "iv");
 
@@ -81,9 +81,9 @@ public class PasswordDecryptor {
      * @return The clear-text password.
      * @throws ConnectorException if the password value could not be decrypted.
      */
-    public String decryptPassword(byte[] encryptedPassword) {
-        byte decryptInput[];
-        byte decryptedBytes[];
+    public String decryptPassword(final byte[] encryptedPassword) {
+        byte[] decryptInput;
+        byte[] decryptedBytes;
 
         // Pad input if necessary.
         if (encryptedPassword.length % blockSize != 0) {
@@ -108,13 +108,13 @@ public class PasswordDecryptor {
     }
 
     /**
+     * Extracts the password from the raw, unencrypted byte array.
+     *
      * @param password byte array including the decrypted password value.
      * @return the decrypted password extracted from the raw, unencrypted byte array.
-     * @throws ConnectorException
-     * if the magic cannot be extracted from the byte array for some
-     * reason, or the magic does not match the expected value.
-     * @throws UnsupportedEncodingException
-     * if conversion of the password value to String fails.
+     * @throws ConnectorException if the magic cannot be extracted from the byte array for some reason,
+     *         or the magic does not match the expected value.
+     * @throws UnsupportedEncodingException if conversion of the password value to String fails.
      */
     private String getDecryptedPassword(final byte[] password) throws ConnectorException, UnsupportedEncodingException {
         if (password.length < LENGTH_INDEX + 4) { // Length is 4 bytes.
@@ -155,7 +155,7 @@ public class PasswordDecryptor {
                 + getUnsignedByteValueAsInt(bytes[index + 3]);
     }
 
-    private int getUnsignedByteValueAsInt(byte b) {
+    private int getUnsignedByteValueAsInt(final byte b) {
         if (b < 0) {
             return 256 + b;
         } else {

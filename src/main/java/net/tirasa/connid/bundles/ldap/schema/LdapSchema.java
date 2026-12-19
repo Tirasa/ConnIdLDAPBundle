@@ -99,7 +99,7 @@ public class LdapSchema {
 
     protected Schema schema;
 
-    public LdapSchema(LdapConnection conn) {
+    public LdapSchema(final LdapConnection conn) {
         this.conn = conn;
     }
 
@@ -110,7 +110,7 @@ public class LdapSchema {
         return schema;
     }
 
-    protected Set<String> getEffectiveLdapClasses(String ldapClass) {
+    protected Set<String> getEffectiveLdapClasses(final String ldapClass) {
         Set<String> result = ldapClass2Effective.get(ldapClass);
         if (result == null) {
             result = conn.createNativeSchema().getEffectiveObjectClasses(
@@ -122,8 +122,11 @@ public class LdapSchema {
 
     /**
      * Returns the LDAP object classes to which the given framework object class is mapped.
+     *
+     * @param oclass the framework object class.
+     * @return the LDAP object classes.
      */
-    public List<String> getLdapClasses(ObjectClass oclass) {
+    public List<String> getLdapClasses(final ObjectClass oclass) {
         ObjectClassMappingConfig oclassConfig = conn.getConfiguration().
                 getObjectClassMappingConfigs().get(oclass);
         if (oclassConfig != null) {
@@ -139,23 +142,26 @@ public class LdapSchema {
     /**
      * Returns the LDAP object class to which the given framework object class is mapped in a transitive manner, i.e.,
      * together with any superior object classes, any superiors thereof, etc..
+     *
+     * @param oclass the framework object class.
+     * @return the effective LDAP object classes.
      */
-    public Set<String> getEffectiveLdapClasses(ObjectClass oclass) {
+    public Set<String> getEffectiveLdapClasses(final ObjectClass oclass) {
         Set<String> result = newCaseInsensitiveSet();
         for (String ldapClass : getLdapClasses(oclass)) {
             result.addAll(getEffectiveLdapClasses(ldapClass));
         }
-        return Collections.<String>unmodifiableSet(result);
+        return Collections.unmodifiableSet(result);
     }
 
-    public List<String> getUserNameLdapAttributes(ObjectClass oclass) {
+    public List<String> getUserNameLdapAttributes(final ObjectClass oclass) {
         ObjectClassMappingConfig oclassConfig = conn.getConfiguration().getObjectClassMappingConfigs().get(oclass);
         return oclassConfig == null
-                ? Collections.<String>emptyList()
+                ? List.of()
                 : oclassConfig.getShortNameLdapAttributes();
     }
 
-    public String getLdapAttribute(ObjectClass oclass, String attrName, boolean transfer) {
+    public String getLdapAttribute(final ObjectClass oclass, final String attrName, final boolean transfer) {
         String result = null;
         if (AttributeUtil.namesEqual(Uid.NAME, attrName)) {
             result = getLdapUidAttribute(oclass);
@@ -183,17 +189,26 @@ public class LdapSchema {
 
     /**
      * Returns the name of the LDAP attribute which corresponds to the given attribute of the given object class, or
-     * null.
+     * {@code null}.
+     *
+     * @param oclass the framework object class.
+     * @param attr the framework attribute.
+     * @return the LDAP attribute name, or {@code null}.
      */
-    public String getLdapAttribute(ObjectClass oclass, Attribute attr) {
+    public String getLdapAttribute(final ObjectClass oclass, final Attribute attr) {
         return getLdapAttribute(oclass, attr.getName(), false);
     }
 
     /**
      * Returns the names of the LDAP attributes which correspond to the given attribute names of the given object class.
      * If {@code transfer} is {@code true}, the binary option will be added to the attributes which need it.
+     *
+     * @param oclass the framework object class.
+     * @param attrs the framework attribute names.
+     * @param transfer whether to add binary options for delegated transfer.
+     * @return the LDAP attribute names.
      */
-    public Set<String> getLdapAttributes(ObjectClass oclass, Set<String> attrs, boolean transfer) {
+    public Set<String> getLdapAttributes(final ObjectClass oclass, final Set<String> attrs, final boolean transfer) {
         Set<String> result = newCaseInsensitiveSet();
         for (String attr : attrs) {
             String ldapAttr = getLdapAttribute(oclass, attr, transfer);
@@ -244,12 +259,16 @@ public class LdapSchema {
     /**
      * Creates a {@link Uid} for the given entry. It is assumed that the entry contains the attribute returned by
      * {@link #getLdapUidAttribute}.
+     *
+     * @param oclass the framework object class.
+     * @param entry the LDAP entry.
+     * @return the created {@link Uid}.
      */
-    public Uid createUid(ObjectClass oclass, LdapEntry entry) {
+    public Uid createUid(final ObjectClass oclass, final LdapEntry entry) {
         return createUid(getLdapUidAttribute(oclass), entry.getAttributes());
     }
 
-    public Uid createUid(ObjectClass oclass, String entryDN) {
+    public Uid createUid(final ObjectClass oclass, final String entryDN) {
         String ldapUidAttr = getLdapUidAttribute(oclass);
         if (isDNAttribute(ldapUidAttr)) {
             // Short path for the simple case; avoids another trip to the server.
@@ -264,7 +283,7 @@ public class LdapSchema {
         }
     }
 
-    protected Uid createUid(String ldapUidAttr, Attributes attributes) {
+    protected Uid createUid(final String ldapUidAttr, final Attributes attributes) {
         String value = getStringAttrValue(attributes, ldapUidAttr);
         if (value != null) {
             return new Uid(value);
@@ -275,8 +294,12 @@ public class LdapSchema {
     /**
      * Creates a {@link Name} for the given entry. It is assumed that the entry contains the attribute returned by
      * {@link #getLdapNameAttribute}.
+     *
+     * @param oclass the framework object class.
+     * @param entry the LDAP entry.
+     * @return the created {@link Name}.
      */
-    public Name createName(ObjectClass oclass, LdapEntry entry) {
+    public Name createName(final ObjectClass oclass, final LdapEntry entry) {
         String ldapNameAttr = getLdapNameAttribute(oclass);
         if (!isDNAttribute(ldapNameAttr)) {
             // Not yet implemented.
@@ -287,19 +310,26 @@ public class LdapSchema {
     }
 
     /**
-     * Returns an empty attribute instead of
-     * <code>null</code> when
-     * <code>emptyWhenNotFound</code> is
-     * <code>true</code>.
+     * Creates a framework attribute for the given LDAP entry.
+     *
+     * @param oclass the framework object class.
+     * @param attrName the framework attribute name.
+     * @param entry the LDAP entry.
+     * @param emptyWhenNotFound whether to return an empty attribute instead of {@code null} when not found.
+     * @return the created attribute, or an empty attribute or {@code null} when not found.
      */
-    public Attribute createAttribute(ObjectClass oclass, String attrName, LdapEntry entry, boolean emptyWhenNotFound) {
+    public Attribute createAttribute(
+            final ObjectClass oclass,
+            final String attrName,
+            final LdapEntry entry,
+            final boolean emptyWhenNotFound) {
         String ldapAttrNameForTransfer = getLdapAttribute(oclass, attrName, true);
         javax.naming.directory.Attribute ldapAttr = null;
         if (ldapAttrNameForTransfer != null) {
             ldapAttr = entry.getAttributes().get(ldapAttrNameForTransfer);
         }
         if (ldapAttr == null) {
-            return emptyWhenNotFound ? AttributeBuilder.build(attrName, Collections.emptyList()) : null;
+            return emptyWhenNotFound ? AttributeBuilder.build(attrName, List.of()) : null;
         }
 
         AttributeBuilder builder = new AttributeBuilder();
@@ -320,7 +350,10 @@ public class LdapSchema {
         return builder.build();
     }
 
-    public String create(ObjectClass oclass, Name name, javax.naming.directory.Attributes initialAttrs) {
+    public String create(
+            final ObjectClass oclass,
+            final Name name,
+            final javax.naming.directory.Attributes initialAttrs) {
         LdapName entryName = quietCreateLdapName(getEntryDN(oclass, name));
 
         BasicAttributes ldapAttrs = new BasicAttributes();
@@ -345,7 +378,7 @@ public class LdapSchema {
         }
     }
 
-    public javax.naming.directory.Attribute encodeAttribute(ObjectClass oclass, Attribute attr) {
+    public javax.naming.directory.Attribute encodeAttribute(final ObjectClass oclass, final Attribute attr) {
         if (attr.is(OperationalAttributes.PASSWORD_NAME)) {
             throw new IllegalArgumentException("This method should not be used for password attributes");
         }
@@ -365,14 +398,14 @@ public class LdapSchema {
         return ldapAttr;
     }
 
-    public List<ModificationItem> encodeAttribute(ObjectClass oclass, AttributeDelta attr) {
+    public List<ModificationItem> encodeAttribute(final ObjectClass oclass, final AttributeDelta attr) {
         if (attr.is(OperationalAttributes.PASSWORD_NAME)) {
             throw new IllegalArgumentException("This method should not be used for password attributes");
         }
 
         String ldapAttrName = getLdapAttribute(oclass, attr.getName(), true);
         if (ldapAttrName == null) {
-            return Collections.emptyList();
+            return List.of();
         }
 
         List<ModificationItem> result = new ArrayList<>();
@@ -404,7 +437,7 @@ public class LdapSchema {
         return result;
     }
 
-    public GuardedPasswordAttribute encodePassword(Attribute attr) {
+    public GuardedPasswordAttribute encodePassword(final Attribute attr) {
         assert attr.is(OperationalAttributes.PASSWORD_NAME);
 
         String pwdAttrName = conn.getConfiguration().getPasswordAttribute();
@@ -418,7 +451,7 @@ public class LdapSchema {
         return GuardedPasswordAttribute.create(pwdAttrName);
     }
 
-    public GuardedPasswordAttribute encodePassword(AttributeDelta attr) {
+    public GuardedPasswordAttribute encodePassword(final AttributeDelta attr) {
         assert attr.is(OperationalAttributes.PASSWORD_NAME);
 
         String pwdAttrName = conn.getConfiguration().getPasswordAttribute();
@@ -428,7 +461,7 @@ public class LdapSchema {
                 : GuardedPasswordAttribute.create(pwdAttrName, (GuardedString) attr.getValuesToReplace().get(0));
     }
 
-    public String getEntryDN(ObjectClass oclass, Name name) {
+    public String getEntryDN(final ObjectClass oclass, final Name name) {
         String ldapNameAttr = getLdapNameAttribute(oclass);
         if (!isDNAttribute(ldapNameAttr)) {
             // Not yet implemented.
@@ -437,7 +470,7 @@ public class LdapSchema {
         return name.getNameValue();
     }
 
-    public String getEntryDN(ObjectClass oclass, AttributeDelta name) {
+    public String getEntryDN(final ObjectClass oclass, final AttributeDelta name) {
         String ldapNameAttr = getLdapNameAttribute(oclass);
         if (!isDNAttribute(ldapNameAttr)) {
             // Not yet implemented.
@@ -446,7 +479,7 @@ public class LdapSchema {
         return AttributeDeltaUtil.getStringValue(name);
     }
 
-    public String rename(ObjectClass oclass, String entryDN, Name newName) {
+    public String rename(final ObjectClass oclass, final String entryDN, final Name newName) {
         String newEntryDN = getEntryDN(oclass, newName);
         try {
             conn.getInitialContext().rename(entryDN, newEntryDN);
@@ -456,7 +489,7 @@ public class LdapSchema {
         }
     }
 
-    public String rename(ObjectClass oclass, String entryDN, AttributeDelta newName) {
+    public String rename(final ObjectClass oclass, final String entryDN, final AttributeDelta newName) {
         String newEntryDN = getEntryDN(oclass, newName);
         try {
             conn.getInitialContext().rename(entryDN, newEntryDN);
@@ -466,7 +499,7 @@ public class LdapSchema {
         }
     }
 
-    public void removeNonReadableAttributes(ObjectClass oclass, Set<String> attrNames) {
+    public void removeNonReadableAttributes(final ObjectClass oclass, final Set<String> attrNames) {
         ObjectClassInfo oci = schema().findObjectClassInfo(oclass.getObjectClassValue());
         if (oci == null) {
             return;

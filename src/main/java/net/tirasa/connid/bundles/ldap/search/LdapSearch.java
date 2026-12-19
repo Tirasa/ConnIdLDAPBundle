@@ -23,14 +23,11 @@
  */
 package net.tirasa.connid.bundles.ldap.search;
 
-import com.sun.jndi.ldap.ctl.VirtualListViewControl;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import javax.naming.NamingException;
 import javax.naming.directory.SearchControls;
 import javax.naming.directory.SearchResult;
 import javax.naming.ldap.PagedResultsControl;
@@ -136,13 +133,8 @@ public class LdapSearch {
 
         final LdapInternalSearch search = getInternalSearch(attrsToGet);
 
-        search.execute(new LdapSearchResultsHandler() {
-
-            @Override
-            public boolean handle(final String baseDN, final SearchResult result) throws NamingException {
-                return handler.handle(createConnectorObject(baseDN, result, attrsToGet, attrsToGetOption != null));
-            }
-        });
+        search.execute((baseDN, result) ->
+                handler.handle(createConnectorObject(baseDN, result, attrsToGet, attrsToGetOption != null)));
     }
 
     /**
@@ -157,13 +149,9 @@ public class LdapSearch {
 
         final LdapInternalSearch search = getInternalSearch(attrsToGet);
 
-        search.execute(new LdapSearchResultsHandler() {
-
-            @Override
-            public boolean handle(final String baseDN, final SearchResult result) throws NamingException {
-                results[0] = createConnectorObject(baseDN, result, attrsToGet, attrsToGetOption != null);
-                return false;
-            }
+        search.execute((baseDN, result) -> {
+            results[0] = createConnectorObject(baseDN, result, attrsToGet, attrsToGetOption != null);
+            return false;
         });
 
         return results[0];
@@ -198,7 +186,7 @@ public class LdapSearch {
             // However, the adapter is likely to pass entries outside the base contexts,
             // so not checking in order to be on the safe side.
             strategy = conn.getConfiguration().newDefaultSearchStrategy(true);
-            dns = Collections.singletonList(filterEntryDN);
+            dns = List.of(filterEntryDN);
             searchScope = SearchControls.OBJECT_SCOPE;
         }
 
@@ -265,9 +253,14 @@ public class LdapSearch {
 
     /**
      * Creates a {@link ConnectorObject} based on the given search result. The search result name is expected to be a
-     * relative one, thus the {@code
-     * baseDN} parameter is needed in order to create the whole entry DN, which is used to compute the connector
-     * object's name attribute.
+     * relative one, thus the {@code baseDN} parameter is needed in order to create the whole entry DN, which is used
+     * to compute the connector object's name attribute.
+     *
+     * @param baseDN the base DN of the search.
+     * @param result the LDAP search result.
+     * @param attrsToGet the attributes to get.
+     * @param emptyAttrWhenNotFound whether to return empty attributes instead of {@code null} when not found.
+     * @return the created {@link ConnectorObject}.
      */
     protected ConnectorObject createConnectorObject(
             final String baseDN,
@@ -321,7 +314,10 @@ public class LdapSearch {
     /**
      * Creates a search filter which will filter to a given {@link ObjectClass}. It will be composed of an optional
      * filter to be applied before the object class filters, the filters for all LDAP object classes for the given
-     * {@code ObjectClass}, and an optional filter to be applied before the object class filters.
+     * {@code ObjectClass}, and optional filters to be applied after the object class filters.
+     *
+     * @param optionalFilters optional filters to apply.
+     * @return the search filter.
      */
     protected String getSearchFilter(final String... optionalFilters) {
         StringBuilder builder = new StringBuilder();
@@ -371,7 +367,7 @@ public class LdapSearch {
         return builder.toString();
     }
 
-    protected static void appendFilter(String filter, StringBuilder toBuilder) {
+    protected static void appendFilter(final String filter, final StringBuilder toBuilder) {
         if (!StringUtil.isBlank(filter)) {
             final String trimmedUserFilter = filter.trim();
             final boolean enclose = filter.charAt(0) != '(';
@@ -394,10 +390,10 @@ public class LdapSearch {
         final QualifiedUid container = options.getContainer();
 
         if (container != null) {
-            result = Collections.singletonList(
+            result = List.of(
                     LdapSearches.findEntryDN(conn, container.getObjectClass(), container.getUid(), true));
         } else {
-            result = Arrays.asList(baseDNs);
+            result = List.of(baseDNs);
         }
 
         assert result != null;
@@ -415,7 +411,7 @@ public class LdapSearch {
                         options.getPageSize(),
                         options.getPagedResultsCookie(),
                         options.getPagedResultsOffset(),
-                        handler instanceof SearchResultsHandler ? (SearchResultsHandler) handler : null,
+                        handler instanceof SearchResultsHandler searchResultsHandler ? searchResultsHandler : null,
                         options.getSortKeys()
                 );
             }
@@ -429,7 +425,7 @@ public class LdapSearch {
 
         if (attributesToGet != null) {
             result = CollectionUtil.newCaseInsensitiveSet();
-            result.addAll(Arrays.asList(attributesToGet));
+            Collections.addAll(result, attributesToGet);
             removeNonReadableAttributes(result);
             result.add(Name.NAME);
         } else {
@@ -440,7 +436,7 @@ public class LdapSearch {
         // Since Uid is not in the schema, but it is required to construct a ConnectorObject.
         result.add(Uid.NAME);
 
-        // Our password is marked as readable because of sync(). 
+        // Our password is marked as readable because of sync().
         // We really can't return it from search.
         if (!conn.getConfiguration().getRetrievePasswordsWithSearch()
                 && result.contains(OperationalAttributes.PASSWORD_NAME)) {
@@ -468,7 +464,7 @@ public class LdapSearch {
         }
     }
 
-    protected int getLdapSearchScope(boolean ignoreUserAnyObjectConfig) {
+    protected int getLdapSearchScope(final boolean ignoreUserAnyObjectConfig) {
         String scope = options.getScope();
 
         if (scope == null) {

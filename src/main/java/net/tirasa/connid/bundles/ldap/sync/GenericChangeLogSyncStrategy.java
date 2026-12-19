@@ -23,7 +23,6 @@
 package net.tirasa.connid.bundles.ldap.sync;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.Collections;
@@ -108,11 +107,11 @@ public class GenericChangeLogSyncStrategy implements LdapSyncStrategy {
         LDAP_DN_ATTRIBUTES.add("cn");
     }
 
-    public GenericChangeLogSyncStrategy(LdapConnection conn) {
+    public GenericChangeLogSyncStrategy(final LdapConnection conn) {
         this.conn = conn;
     }
 
-    protected SyncToken getLatestSyncTokenPaged(ObjectClass oclass, OperationOptionsBuilder builder) {
+    protected SyncToken getLatestSyncTokenPaged(final ObjectClass oclass, final OperationOptionsBuilder builder) {
         LOG.ok("Getting latest sync token with pages of size {0}", conn.getConfiguration().getChangeLogBlockSize());
 
         final String[] cookies = new String[] { null };
@@ -162,22 +161,18 @@ public class GenericChangeLogSyncStrategy implements LdapSyncStrategy {
         return new SyncToken(maxChangeNumber[0]);
     }
 
-    protected SyncToken getLatestSyncTokenDefault(ObjectClass oclass, OperationOptionsBuilder builder) {
+    protected SyncToken getLatestSyncTokenDefault(final ObjectClass oclass, final OperationOptionsBuilder builder) {
         final int[] maxChangeNumber = { 0 };
         LOG.ok("Getting latest sync token with a regular search");
 
-        ResultsHandler handler = new ResultsHandler() {
-
-            @Override
-            public boolean handle(final ConnectorObject object) {
-                int changeNumber = convertToInt((String) object.getAttributeByName(getChangeNumberAttribute()).
-                        getValue().get(0), -1);
-                if (changeNumber > maxChangeNumber[0]) {
-                    maxChangeNumber[0] = changeNumber;
-                }
-
-                return true;
+        ResultsHandler handler = object -> {
+            int changeNumber = convertToInt((String) object.getAttributeByName(getChangeNumberAttribute()).
+                    getValue().get(0), -1);
+            if (changeNumber > maxChangeNumber[0]) {
+                maxChangeNumber[0] = changeNumber;
             }
+
+            return true;
         };
 
         LdapSearch search = new LdapSearch(this.conn,
@@ -193,7 +188,7 @@ public class GenericChangeLogSyncStrategy implements LdapSyncStrategy {
     }
 
     @Override
-    public SyncToken getLatestSyncToken(ObjectClass oclass) {
+    public SyncToken getLatestSyncToken(final ObjectClass oclass) {
         String changeNumberAttr = getChangeNumberAttribute();
 
         OperationOptionsBuilder builder = new OperationOptionsBuilder();
@@ -243,33 +238,29 @@ public class GenericChangeLogSyncStrategy implements LdapSyncStrategy {
 
         final boolean[] results = new boolean[1];
 
-        ResultsHandler resultsHandler = new ResultsHandler() {
+        ResultsHandler resultsHandler = object -> {
+            results[0] = true;
 
-            @Override
-            public boolean handle(final ConnectorObject object) {
-                results[0] = true;
-
-                Attribute changeNumberAttr = object.getAttributeByName(getChangeNumberAttribute());
-                int changeNumber = -1;
-                if (changeNumberAttr != null) {
-                    changeNumber = convertToInt(AttributeUtil.getStringValue(changeNumberAttr), -1);
-                    if (changeNumber > currentChangeNumber[0]) {
-                        currentChangeNumber[0] = changeNumber;
-                    }
+            Attribute changeNumberAttribute = object.getAttributeByName(getChangeNumberAttribute());
+            int changeNumber = -1;
+            if (changeNumberAttribute != null) {
+                changeNumber = convertToInt(AttributeUtil.getStringValue(changeNumberAttribute), -1);
+                if (changeNumber > currentChangeNumber[0]) {
+                    currentChangeNumber[0] = changeNumber;
                 }
-
-                SyncDelta delta;
-                try {
-                    delta = createSyncDelta(object, changeNumber, options.getAttributesToGet(), oclass);
-                } catch (InvalidNameException e) {
-                    delta = null;
-                }
-
-                if (delta != null) {
-                    return handler.handle(delta);
-                }
-                return true;
             }
+
+            SyncDelta delta;
+            try {
+                delta = createSyncDelta(object, changeNumber, options.getAttributesToGet(), oclass);
+            } catch (InvalidNameException e) {
+                delta = null;
+            }
+
+            if (delta != null) {
+                return handler.handle(delta);
+            }
+            return true;
         };
 
         do {
@@ -301,7 +292,7 @@ public class GenericChangeLogSyncStrategy implements LdapSyncStrategy {
             final ConnectorObject inputObject,
             final int changeNumber,
             final String[] attrsToGetOption,
-            ObjectClass oclass) throws InvalidNameException {
+            final ObjectClass oclass) throws InvalidNameException {
 
         LOG.ok("Attempting to create sync delta for log entry {0}", changeNumber);
 
@@ -445,7 +436,7 @@ public class GenericChangeLogSyncStrategy implements LdapSyncStrategy {
         if ("modrdn".equalsIgnoreCase(changeType)) {
             String uidAttr = conn.getSchema().getLdapUidAttribute(oclass);
 
-            // We can only set the previous Uid if it is the entry DN, 
+            // We can only set the previous Uid if it is the entry DN,
             // which is readily available.
             if (LdapEntry.isDNAttribute(uidAttr)) {
                 syncDeltaBuilder.setPreviousUid(conn.getSchema().createUid(oclass, targetDN));
@@ -474,7 +465,7 @@ public class GenericChangeLogSyncStrategy implements LdapSyncStrategy {
         objectBuilder.setObjectClass(oclass);
         objectBuilder.setUid(deletedUid);
         objectBuilder.setName(targetDN);
-        objectBuilder.addAttributes(Collections.<Attribute>emptySet());
+        objectBuilder.addAttributes(Set.of());
 
         syncDeltaBuilder.setUid(deletedUid);
         syncDeltaBuilder.setObject(objectBuilder.build());
@@ -555,7 +546,7 @@ public class GenericChangeLogSyncStrategy implements LdapSyncStrategy {
         return SyncDeltaType.CREATE_OR_UPDATE;
     }
 
-    protected String getModifiedEntrySearchFilter(ObjectClass oclass) {
+    protected String getModifiedEntrySearchFilter(final ObjectClass oclass) {
         if (oclass.equals(ObjectClass.ACCOUNT)) {
             return conn.getConfiguration().getAccountSynchronizationFilter();
         }
@@ -710,7 +701,7 @@ public class GenericChangeLogSyncStrategy implements LdapSyncStrategy {
     protected Set<String> getAttributesToSynchronize() {
         if (attrsToSync == null) {
             Set<String> result = CollectionUtil.newCaseInsensitiveSet();
-            result.addAll(Arrays.asList(LdapUtil.nullAsEmpty(conn.getConfiguration().getAttributesToSynchronize())));
+            Collections.addAll(result, LdapUtil.nullAsEmpty(conn.getConfiguration().getAttributesToSynchronize()));
             if (conn.getConfiguration().isSynchronizePasswords()) {
                 result.add(conn.getConfiguration().
                         getPasswordAttributeToSynchronize());
@@ -723,7 +714,7 @@ public class GenericChangeLogSyncStrategy implements LdapSyncStrategy {
     protected Set<String> getObjectClassesToSynchronize() {
         if (oclassesToSync == null) {
             Set<String> result = CollectionUtil.newCaseInsensitiveSet();
-            result.addAll(Arrays.asList(LdapUtil.nullAsEmpty(conn.getConfiguration().getObjectClassesToSynchronize())));
+            Collections.addAll(result, LdapUtil.nullAsEmpty(conn.getConfiguration().getObjectClassesToSynchronize()));
             oclassesToSync = result;
         }
         return oclassesToSync;
@@ -761,15 +752,16 @@ public class GenericChangeLogSyncStrategy implements LdapSyncStrategy {
         return matchingRnd == null ? null : new Uid(matchingRnd.getValue().toString());
     }
 
-    protected static int convertToInt(String number, final int def) {
+    protected static int convertToInt(final String number, final int def) {
         int result = def;
-        if (number != null && number.length() > 0) {
-            int decimal = number.indexOf('.');
+        String value = number;
+        if (value != null && !value.isEmpty()) {
+            int decimal = value.indexOf('.');
             if (decimal > 0) {
-                number = number.substring(0, decimal);
+                value = value.substring(0, decimal);
             }
             try {
-                result = Integer.parseInt(number);
+                result = Integer.parseInt(value);
             } catch (NumberFormatException e) {
                 // Ignore.
             }

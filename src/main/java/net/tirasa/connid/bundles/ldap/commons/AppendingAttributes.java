@@ -1,18 +1,18 @@
-/* 
+/*
  * ====================
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS HEADER.
- * 
+ *
  * Copyright 2008-2009 Sun Microsystems, Inc. All rights reserved.
- * 
+ *
  * The contents of this file are subject to the terms of the Common Development
  * and Distribution License("CDDL") (the "License").  You may not use this file
  * except in compliance with the License.
- * 
+ *
  * You can obtain a copy of the License at
  * http://opensource.org/licenses/cddl1.php
  * See the License for the specific language governing permissions and limitations
  * under the License.
- * 
+ *
  * When distributing the Covered Code, include this CDDL Header Notice in each file
  * and include the License file at http://opensource.org/licenses/cddl1.php.
  * If applicable, add the following below this CDDL Header, with the fields
@@ -27,7 +27,6 @@ import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
-
 import javax.naming.NamingEnumeration;
 import javax.naming.NamingException;
 import javax.naming.directory.Attribute;
@@ -45,7 +44,7 @@ public abstract class AppendingAttributes implements Attributes {
 
     protected final Attributes delegate;
 
-    public AppendingAttributes(Attributes delegate) {
+    public AppendingAttributes(final Attributes delegate) {
         this.delegate = delegate;
     }
 
@@ -57,7 +56,7 @@ public abstract class AppendingAttributes implements Attributes {
     public abstract Object clone();
 
     @Override
-    public final Attribute get(String attrID) {
+    public final Attribute get(final String attrID) {
         String attrIDToAppend = getNormalizedAttributeIDToAppend(attrID);
         if (attrIDToAppend != null) {
             return getAttributeToAppend(attrIDToAppend);
@@ -66,7 +65,7 @@ public abstract class AppendingAttributes implements Attributes {
         }
     }
 
-    private String getNormalizedAttributeIDToAppend(String attrID) {
+    private String getNormalizedAttributeIDToAppend(final String attrID) {
         if (delegate.isCaseIgnored()) {
             for (String attributeIDToAppend : getAttributeIDsToAppend()) {
                 if (attributeIDToAppend.equalsIgnoreCase(attrID)) {
@@ -97,17 +96,17 @@ public abstract class AppendingAttributes implements Attributes {
     }
 
     @Override
-    public final Attribute put(Attribute attr) {
+    public final Attribute put(final Attribute attr) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public final Attribute put(String attrID, Object val) {
+    public final Attribute put(final String attrID, final Object val) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public final Attribute remove(String attrID) {
+    public final Attribute remove(final String attrID) {
         throw new UnsupportedOperationException();
     }
 
@@ -128,7 +127,7 @@ public abstract class AppendingAttributes implements Attributes {
 
         private Enumeration<T> remainingValues;
 
-        public AppendingEnumeration(NamingEnumeration<? extends T> delegate) {
+        AppendingEnumeration(final NamingEnumeration<? extends T> delegate) {
             this.delegate = delegate;
         }
 
@@ -207,14 +206,14 @@ public abstract class AppendingAttributes implements Attributes {
 
     private final class AttributeAppendingEnumeration extends AppendingEnumeration<Attribute> {
 
-        private Set<String> replaced = new HashSet<String>();
+        private Set<String> replaced = new HashSet<>();
 
-        public AttributeAppendingEnumeration(NamingEnumeration<? extends Attribute> delegate) {
+        AttributeAppendingEnumeration(final NamingEnumeration<? extends Attribute> delegate) {
             super(delegate);
         }
 
         @Override
-        protected Attribute getReplacementValue(Attribute value) {
+        protected Attribute getReplacementValue(final Attribute value) {
             String attrID = value.getID();
             if (getAttributeIDsToAppend().contains(attrID)) {
                 replaced.add(attrID);
@@ -229,7 +228,7 @@ public abstract class AppendingAttributes implements Attributes {
             final Set<String> remaining = getAttributeIDsToAppend();
             remaining.removeAll(replaced);
 
-            return new Enumeration<Attribute>() {
+            return new Enumeration<>() {
 
                 private final Iterator<String> iterator = remaining.iterator();
 
@@ -248,14 +247,14 @@ public abstract class AppendingAttributes implements Attributes {
 
     private final class AttributeIDAppendingEnumeration extends AppendingEnumeration<String> {
 
-        private Set<String> replaced = new HashSet<String>();
+        private Set<String> replaced = new HashSet<>();
 
-        public AttributeIDAppendingEnumeration(NamingEnumeration<String> delegate) {
+        AttributeIDAppendingEnumeration(final NamingEnumeration<String> delegate) {
             super(delegate);
         }
 
         @Override
-        protected String getReplacementValue(String value) {
+        protected String getReplacementValue(final String value) {
             if (getAttributeIDsToAppend().contains(value)) {
                 replaced.add(value);
                 return value;
@@ -269,7 +268,7 @@ public abstract class AppendingAttributes implements Attributes {
             final Set<String> remaining = getAttributeIDsToAppend();
             remaining.removeAll(replaced);
 
-            return new Enumeration<String>() {
+            return new Enumeration<>() {
 
                 private final Iterator<String> iterator = remaining.iterator();
 

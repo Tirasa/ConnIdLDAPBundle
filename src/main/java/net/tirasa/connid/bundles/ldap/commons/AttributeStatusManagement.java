@@ -23,7 +23,6 @@
  */
 package net.tirasa.connid.bundles.ldap.commons;
 
-import java.util.Collections;
 import java.util.Set;
 import javax.naming.NamingException;
 import javax.naming.directory.Attribute;
@@ -96,6 +95,6 @@ public class AttributeStatusManagement extends StatusManagement {
 
     @Override
     public Set<String> getOperationalAttributes() {
-        return Collections.singleton(getStatusAttrName());
+        return Set.of(getStatusAttrName());
     }
 }

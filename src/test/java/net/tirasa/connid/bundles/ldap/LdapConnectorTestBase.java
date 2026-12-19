@@ -46,11 +46,11 @@ import org.junit.jupiter.api.BeforeAll;
 
 public abstract class LdapConnectorTestBase {
 
-    public static String HOST;
+    protected static String HOST;
 
-    public static Integer PORT;
+    protected static Integer PORT;
 
-    public static Integer SSL_PORT;
+    protected static Integer SSL_PORT;
 
     public static final String EXAMPLE_COM_DN = "dc=example,dc=com";
 

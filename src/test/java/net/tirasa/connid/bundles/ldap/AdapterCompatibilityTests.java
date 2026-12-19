@@ -30,11 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.tirasa.connid.bundles.ldap.commons.LdapConstants;
+import net.tirasa.connid.bundles.ldap.commons.LdapUtil;
+import net.tirasa.connid.bundles.ldap.schema.LdapSchema;
+import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.api.ConnectorFacade;
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
@@ -52,11 +54,7 @@ import org.identityconnectors.framework.common.objects.OperationalAttributes;
 import org.identityconnectors.framework.common.objects.Uid;
 import org.identityconnectors.framework.common.objects.filter.Filter;
 import org.identityconnectors.framework.common.objects.filter.FilterBuilder;
-import net.tirasa.connid.bundles.ldap.schema.LdapSchema;
 import org.identityconnectors.test.common.TestHelpers;
-import net.tirasa.connid.bundles.ldap.commons.LdapConstants;
-import net.tirasa.connid.bundles.ldap.commons.LdapUtil;
-import org.identityconnectors.common.CollectionUtil;
 import org.junit.jupiter.api.Test;
 
 public class AdapterCompatibilityTests extends LdapConnectorTestBase {
@@ -136,7 +134,7 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
         attributes.add(AttributeBuilder.build("cn", "Another Group"));
         // If "uniqueMember" is sent to the server as an empty attribute, the server complains.
         // The test makes sure it is not sent at all.
-        attributes.add(AttributeBuilder.build("uniqueMember", Collections.emptyList()));
+        attributes.add(AttributeBuilder.build("uniqueMember", List.of()));
         Uid uid = facade.create(oclass, attributes, null);
 
         ConnectorObject newGroup = facade.getObject(oclass, uid, null);
@@ -205,7 +203,7 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
         doTestCreateWithGroups(facade, groupsAttr);
     }
 
-    private void doTestCreateWithGroups(ConnectorFacade facade, Attribute groupsAttr) {
+    private void doTestCreateWithGroups(final ConnectorFacade facade, final Attribute groupsAttr) {
         Set<Attribute> attributes = new HashSet<>();
         attributes.add(new Name("uid=porky.pig," + ACME_USERS_DN));
         attributes.add(AttributeBuilder.build("uid", "porky.pig"));
@@ -242,11 +240,11 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
 
         Uid uid = facade.addAttributeValues(
                 ObjectClass.ACCOUNT, object.getUid(),
-                Collections.singleton(groupsAttr), null);
+                Set.of(groupsAttr), null);
 
         oldGroups.addAll(groupsAttr.getValue());
         assertAttributeValue(oldGroups, facade, ObjectClass.ACCOUNT, uid, groupsAttr.getName());
-        facade.removeAttributeValues(ObjectClass.ACCOUNT, uid, Collections.singleton(groupsAttr), null);
+        facade.removeAttributeValues(ObjectClass.ACCOUNT, uid, Set.of(groupsAttr), null);
     }
 
     @Test
@@ -265,15 +263,15 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
         doTestUpdateGroups(facade, groupsAttr);
     }
 
-    private void doTestUpdateGroups(ConnectorFacade facade, Attribute groupsAttr) {
+    private void doTestUpdateGroups(final ConnectorFacade facade, final Attribute groupsAttr) {
         ConnectorObject object = searchByAttribute(
                 facade, ObjectClass.ACCOUNT, new Name(SYLVESTER_DN), groupsAttr.getName());
         Attribute oldLGroups = object.getAttributeByName(LdapConstants.LDAP_GROUPS_NAME);
 
-        Uid uid = facade.update(ObjectClass.ACCOUNT, object.getUid(), Collections.singleton(groupsAttr), null);
+        Uid uid = facade.update(ObjectClass.ACCOUNT, object.getUid(), Set.of(groupsAttr), null);
 
         assertAttributeValue(groupsAttr.getValue(), facade, ObjectClass.ACCOUNT, uid, groupsAttr.getName());
-        facade.update(ObjectClass.ACCOUNT, uid, Collections.singleton(oldLGroups), null);
+        facade.update(ObjectClass.ACCOUNT, uid, Set.of(oldLGroups), null);
     }
 
     @Test
@@ -292,17 +290,17 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
         doTestRemoveGroups(facade, groupsAttr);
     }
 
-    private void doTestRemoveGroups(ConnectorFacade facade, Attribute groupsAttr) {
+    private void doTestRemoveGroups(final ConnectorFacade facade, final Attribute groupsAttr) {
         ConnectorObject object = searchByAttribute(
                 facade, ObjectClass.ACCOUNT, new Name(SYLVESTER_DN), groupsAttr.getName());
         List<Object> oldGroups = CollectionUtil.newList(object.getAttributeByName(groupsAttr.getName()).getValue());
 
         Uid uid = facade.removeAttributeValues(
-                ObjectClass.ACCOUNT, object.getUid(), Collections.singleton(groupsAttr), null);
+                ObjectClass.ACCOUNT, object.getUid(), Set.of(groupsAttr), null);
 
         oldGroups.removeAll(groupsAttr.getValue());
         assertAttributeValue(oldGroups, facade, ObjectClass.ACCOUNT, uid, groupsAttr.getName());
-        facade.addAttributeValues(ObjectClass.ACCOUNT, uid, Collections.singleton(groupsAttr), null);
+        facade.addAttributeValues(ObjectClass.ACCOUNT, uid, Set.of(groupsAttr), null);
     }
 
     @Test
@@ -314,7 +312,7 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
         assertThrows(
                 ConnectorException.class,
                 () -> facade.removeAttributeValues(
-                        ObjectClass.ACCOUNT, object.getUid(), Collections.singleton(uidAttr), null));
+                        ObjectClass.ACCOUNT, object.getUid(), Set.of(uidAttr), null));
     }
 
     @Test
@@ -327,7 +325,7 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
         Attribute uidAttr = AttributeBuilder.build("uid");
         assertThrows(
                 ConnectorException.class,
-                () -> facade.update(ObjectClass.ACCOUNT, object.getUid(), Collections.singleton(uidAttr), null));
+                () -> facade.update(ObjectClass.ACCOUNT, object.getUid(), Set.of(uidAttr), null));
     }
 
     @Test
@@ -347,7 +345,7 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
         Name oldName = object.getName();
         Name newName = new Name("uid=sylvester.the.cat," + ACME_USERS_DN);
         Uid uid = facade.update(ObjectClass.ACCOUNT, object.getUid(),
-                Collections.singleton((Attribute) newName), null);
+                Set.of((Attribute) newName), null);
 
         object = searchByAttribute(facade, ObjectClass.ACCOUNT, uid,
                 LdapConstants.LDAP_GROUPS_NAME, LdapConstants.POSIX_GROUPS_NAME);
@@ -367,7 +365,7 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
             List<Object> members = object.getAttributeByName("memberUid").getValue();
             assertFalse(members.contains(SYLVESTER_UID));
         }
-        facade.update(ObjectClass.ACCOUNT, uid, Collections.singleton(oldName), null);
+        facade.update(ObjectClass.ACCOUNT, uid, Set.of(oldName), null);
     }
 
     @Test
@@ -428,7 +426,7 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
         Uid uid = object.getUid();
         facade.update(
                 ObjectClass.ACCOUNT, uid,
-                Collections.singleton((Attribute) new Name(newEntryDN)), null);
+                Set.of((Attribute) new Name(newEntryDN)), null);
 
         object = searchByAttribute(
                 facade, new ObjectClass("groupOfUniqueNames"), new Name(UNIQUE_BUGS_AND_FRIENDS_DN), "uniqueMember");
@@ -453,7 +451,7 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
         members = object.getAttributeByName("memberUid").getValue();
         assertTrue(members.contains(SYLVESTER_UID));
         assertFalse(members.contains(newUid));
-        facade.update(ObjectClass.ACCOUNT, uid, Collections.singleton(oldName), null);
+        facade.update(ObjectClass.ACCOUNT, uid, Set.of(oldName), null);
     }
 
     @Test
@@ -526,7 +524,7 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
         attributes.add(AttributeBuilder.build("uid", "sylvester"));
         attributes.add(AttributeBuilder.build("cn", "sylvester"));
         attributes.add(AttributeBuilder.build("sn", "sylvester"));
-        attributes.addAll(Arrays.asList(groups));
+        attributes.addAll(List.of(groups));
         facade.create(ObjectClass.ACCOUNT, attributes, null);
     }
 
@@ -572,7 +570,7 @@ public class AdapterCompatibilityTests extends LdapConnectorTestBase {
         password = new GuardedString("newpassword".toCharArray());
         facade.update(
                 ObjectClass.ACCOUNT, object.getUid(),
-                Collections.singleton(AttributeBuilder.buildPassword(password)), null);
+                Set.of(AttributeBuilder.buildPassword(password)), null);
 
         object = searchByAttribute(facade, ObjectClass.ACCOUNT, uid, "userPassword");
         passwordBytes = (byte[]) object.getAttributeByName("userPassword").getValue().get(0);

@@ -27,7 +27,9 @@ import static net.tirasa.connid.bundles.ldap.commons.LdapEntry.isDNAttribute;
 import static net.tirasa.connid.bundles.ldap.commons.LdapUtil.escapeAttrValue;
 
 import java.util.List;
-
+import net.tirasa.connid.bundles.ldap.schema.LdapSchema;
+import org.identityconnectors.framework.common.objects.Attribute;
+import org.identityconnectors.framework.common.objects.AttributeBuilder;
 import org.identityconnectors.framework.common.objects.ObjectClass;
 import org.identityconnectors.framework.common.objects.filter.AbstractFilterTranslator;
 import org.identityconnectors.framework.common.objects.filter.AttributeFilter;
@@ -35,16 +37,13 @@ import org.identityconnectors.framework.common.objects.filter.ContainsAllValuesF
 import org.identityconnectors.framework.common.objects.filter.ContainsFilter;
 import org.identityconnectors.framework.common.objects.filter.EndsWithFilter;
 import org.identityconnectors.framework.common.objects.filter.EqualsFilter;
+import org.identityconnectors.framework.common.objects.filter.EqualsIgnoreCaseFilter;
 import org.identityconnectors.framework.common.objects.filter.GreaterThanFilter;
 import org.identityconnectors.framework.common.objects.filter.GreaterThanOrEqualFilter;
 import org.identityconnectors.framework.common.objects.filter.LessThanFilter;
 import org.identityconnectors.framework.common.objects.filter.LessThanOrEqualFilter;
 import org.identityconnectors.framework.common.objects.filter.SingleValueAttributeFilter;
 import org.identityconnectors.framework.common.objects.filter.StartsWithFilter;
-import net.tirasa.connid.bundles.ldap.schema.LdapSchema;
-import org.identityconnectors.framework.common.objects.Attribute;
-import org.identityconnectors.framework.common.objects.AttributeBuilder;
-import org.identityconnectors.framework.common.objects.filter.EqualsIgnoreCaseFilter;
 
 public class LdapFilterTranslator extends AbstractFilterTranslator<LdapFilter> {
 
@@ -62,23 +61,23 @@ public class LdapFilterTranslator extends AbstractFilterTranslator<LdapFilter> {
 
     protected final ObjectClass objectClass;
 
-    public LdapFilterTranslator(LdapSchema mapping, ObjectClass objectClass) {
+    public LdapFilterTranslator(final LdapSchema mapping, final ObjectClass objectClass) {
         this.mapping = mapping;
         this.objectClass = objectClass;
     }
 
     @Override
-    public LdapFilter createAndExpression(LdapFilter leftExpression, LdapFilter rightExpression) {
+    public LdapFilter createAndExpression(final LdapFilter leftExpression, final LdapFilter rightExpression) {
         return leftExpression.and(rightExpression);
     }
 
     @Override
-    public LdapFilter createOrExpression(LdapFilter leftExpression, LdapFilter rightExpression) {
+    public LdapFilter createOrExpression(final LdapFilter leftExpression, final LdapFilter rightExpression) {
         return leftExpression.or(rightExpression);
     }
 
     @Override
-    public LdapFilter createContainsExpression(ContainsFilter filter, boolean not) {
+    public LdapFilter createContainsExpression(final ContainsFilter filter, final boolean not) {
         String attrName = mapping.getLdapAttribute(objectClass, filter.
                 getAttribute());
         if (attrName == null) {
@@ -99,7 +98,7 @@ public class LdapFilterTranslator extends AbstractFilterTranslator<LdapFilter> {
     }
 
     @Override
-    public LdapFilter createEndsWithExpression(EndsWithFilter filter, boolean not) {
+    public LdapFilter createEndsWithExpression(final EndsWithFilter filter, final boolean not) {
         String attrName = mapping.getLdapAttribute(objectClass, filter.
                 getAttribute());
         if (attrName == null) {
@@ -118,14 +117,14 @@ public class LdapFilterTranslator extends AbstractFilterTranslator<LdapFilter> {
     }
 
     @Override
-    public LdapFilter createEqualsExpression(EqualsFilter filter, boolean not) {
+    public LdapFilter createEqualsExpression(final EqualsFilter filter, final boolean not) {
         // XXX is there a way in LDAP to test that the values of an attribute
         // exactly match a given list of values?
         return createContainsAllValuesFilter(filter, not);
     }
 
     @Override
-    protected LdapFilter createEqualsIgnoreCaseExpression(EqualsIgnoreCaseFilter filter, boolean not) {
+    protected LdapFilter createEqualsIgnoreCaseExpression(final EqualsIgnoreCaseFilter filter, final boolean not) {
         // LDAP is generally case-insensitive, reverting to EqualsFilter
         Attribute attr = filter.getValue() == null
                 ? AttributeBuilder.build(filter.getName())
@@ -134,27 +133,27 @@ public class LdapFilterTranslator extends AbstractFilterTranslator<LdapFilter> {
     }
 
     @Override
-    public LdapFilter createGreaterThanExpression(GreaterThanFilter filter, boolean not) {
+    public LdapFilter createGreaterThanExpression(final GreaterThanFilter filter, final boolean not) {
         return createSingleValueFilter("<=", filter, !not);
     }
 
     @Override
-    public LdapFilter createGreaterThanOrEqualExpression(GreaterThanOrEqualFilter filter, boolean not) {
+    public LdapFilter createGreaterThanOrEqualExpression(final GreaterThanOrEqualFilter filter, final boolean not) {
         return createSingleValueFilter(">=", filter, not);
     }
 
     @Override
-    public LdapFilter createLessThanExpression(LessThanFilter filter, boolean not) {
+    public LdapFilter createLessThanExpression(final LessThanFilter filter, final boolean not) {
         return createSingleValueFilter(">=", filter, !not);
     }
 
     @Override
-    public LdapFilter createLessThanOrEqualExpression(LessThanOrEqualFilter filter, boolean not) {
+    public LdapFilter createLessThanOrEqualExpression(final LessThanOrEqualFilter filter, final boolean not) {
         return createSingleValueFilter("<=", filter, not);
     }
 
     @Override
-    public LdapFilter createStartsWithExpression(StartsWithFilter filter, boolean not) {
+    public LdapFilter createStartsWithExpression(final StartsWithFilter filter, final boolean not) {
         String attrName = mapping.getLdapAttribute(objectClass, filter.
                 getAttribute());
         if (attrName == null) {
@@ -173,11 +172,14 @@ public class LdapFilterTranslator extends AbstractFilterTranslator<LdapFilter> {
     }
 
     @Override
-    public LdapFilter createContainsAllValuesExpression(ContainsAllValuesFilter filter, boolean not) {
+    public LdapFilter createContainsAllValuesExpression(final ContainsAllValuesFilter filter, final boolean not) {
         return createContainsAllValuesFilter(filter, not);
     }
 
-    protected LdapFilter createSingleValueFilter(String type, SingleValueAttributeFilter filter, boolean not) {
+    protected LdapFilter createSingleValueFilter(
+            final String type,
+            final SingleValueAttributeFilter filter,
+            final boolean not) {
         String attrName = mapping.getLdapAttribute(objectClass, filter.
                 getAttribute());
         if (attrName == null) {
@@ -193,7 +195,11 @@ public class LdapFilterTranslator extends AbstractFilterTranslator<LdapFilter> {
         return finishBuilder(builder);
     }
 
-    protected void addSimpleFilter(String ldapAttr, String type, Object value, StringBuilder toBuilder) {
+    protected void addSimpleFilter(
+            final String ldapAttr,
+            final String type,
+            final Object value,
+            final StringBuilder toBuilder) {
         toBuilder.append(ldapAttr);
         toBuilder.append(type);
         if (!escapeAttrValue(value, toBuilder)) {
@@ -201,7 +207,7 @@ public class LdapFilterTranslator extends AbstractFilterTranslator<LdapFilter> {
         }
     }
 
-    protected LdapFilter createContainsAllValuesFilter(AttributeFilter filter, boolean not) {
+    protected LdapFilter createContainsAllValuesFilter(final AttributeFilter filter, final boolean not) {
         String attrName = mapping.getLdapAttribute(objectClass, filter.
                 getAttribute());
         if (attrName == null) {
@@ -248,11 +254,11 @@ public class LdapFilterTranslator extends AbstractFilterTranslator<LdapFilter> {
         }
     }
 
-    protected StringBuilder createBuilder(boolean not) {
+    protected StringBuilder createBuilder(final boolean not) {
         return new StringBuilder(not ? "(!(" : "(");
     }
 
-    protected LdapFilter finishBuilder(StringBuilder builder) {
+    protected LdapFilter finishBuilder(final StringBuilder builder) {
         boolean not = builder.charAt(0) == '(' && builder.charAt(1) == '!';
         builder.append(not ? "))" : ")");
         return LdapFilter.forNativeFilter(builder.toString());

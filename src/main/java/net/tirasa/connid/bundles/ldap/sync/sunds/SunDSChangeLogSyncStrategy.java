@@ -23,8 +23,7 @@
  */
 package net.tirasa.connid.bundles.ldap.sync.sunds;
 
-import java.util.Collections;
-
+import java.util.Set;
 import javax.naming.InvalidNameException;
 import javax.naming.NamingException;
 import javax.naming.directory.Attributes;
@@ -32,7 +31,6 @@ import net.tirasa.connid.bundles.ldap.LdapConnection;
 import net.tirasa.connid.bundles.ldap.commons.LdapUtil;
 import net.tirasa.connid.bundles.ldap.sync.GenericChangeLogSyncStrategy;
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
-import org.identityconnectors.framework.common.objects.Attribute;
 import org.identityconnectors.framework.common.objects.AttributesAccessor;
 import org.identityconnectors.framework.common.objects.ConnectorObjectBuilder;
 import org.identityconnectors.framework.common.objects.ObjectClass;
@@ -49,12 +47,12 @@ public class SunDSChangeLogSyncStrategy extends GenericChangeLogSyncStrategy {
 
     private ChangeLogAttributes changeLogAttrs;
 
-    public SunDSChangeLogSyncStrategy(LdapConnection conn) {
+    public SunDSChangeLogSyncStrategy(final LdapConnection conn) {
         super(conn);
     }
 
     @Override
-    public SyncToken getLatestSyncToken(ObjectClass oclass) {
+    public SyncToken getLatestSyncToken(final ObjectClass oclass) {
         return new SyncToken(getChangeLogAttributes().getLastChangeNumber());
     }
 
@@ -84,7 +82,7 @@ public class SunDSChangeLogSyncStrategy extends GenericChangeLogSyncStrategy {
         objectBuilder.setObjectClass(oclass);
         objectBuilder.setUid(deletedUid);
         objectBuilder.setName(targetDN);
-        objectBuilder.addAttributes(Collections.<Attribute>emptySet());
+        objectBuilder.addAttributes(Set.of());
 
         syncDeltaBuilder.setUid(deletedUid);
         syncDeltaBuilder.setObject(objectBuilder.build());

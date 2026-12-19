@@ -23,7 +23,6 @@
  */
 package net.tirasa.connid.bundles.ldap;
 
-import java.util.Collections;
 import java.util.Set;
 import javax.naming.NamingException;
 import javax.naming.directory.Attribute;
@@ -51,7 +50,7 @@ public class MyStatusManagement extends StatusManagement {
     public void setStatus(final boolean status, final Set<AttributeDelta> modifications) {
         modifications.add(AttributeDeltaBuilder.build(
                 "description",
-                Collections.singleton(status ? "1" : "0")));
+                Set.of(status ? "1" : "0")));
     }
 
     @Override
@@ -75,6 +74,6 @@ public class MyStatusManagement extends StatusManagement {
 
     @Override
     public Set<String> getOperationalAttributes() {
-        return Collections.singleton("description");
+        return Set.of("description");
     }
 }

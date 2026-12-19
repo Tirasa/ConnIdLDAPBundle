@@ -24,11 +24,8 @@
 package net.tirasa.connid.bundles.ldap.search;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import javax.naming.directory.SearchControls;
-import javax.naming.directory.SearchResult;
 import javax.naming.ldap.LdapName;
 import net.tirasa.connid.bundles.ldap.LdapConnection;
 import net.tirasa.connid.bundles.ldap.commons.LdapEntry;
@@ -41,7 +38,6 @@ import org.identityconnectors.framework.common.objects.AttributeUtil;
 import org.identityconnectors.framework.common.objects.ConnectorObject;
 import org.identityconnectors.framework.common.objects.ObjectClass;
 import org.identityconnectors.framework.common.objects.OperationOptionsBuilder;
-import org.identityconnectors.framework.common.objects.ResultsHandler;
 import org.identityconnectors.framework.common.objects.Uid;
 import org.identityconnectors.framework.common.objects.filter.EqualsFilter;
 import org.identityconnectors.framework.common.objects.filter.FilterBuilder;
@@ -54,7 +50,7 @@ import org.identityconnectors.framework.common.objects.filter.FilterBuilder;
  */
 public final class LdapSearches {
 
-    // TODO: when more than one base DN is specified in the configuration,
+    // TODO when more than one base DN is specified in the configuration,
     // some searches could be faster by searching the entry under all naming
     // contexts on the server and then checking that the entry is really under one of the
     // configured base DNs.
@@ -67,29 +63,39 @@ public final class LdapSearches {
     /**
      * Returns the DN of the entry identified by the given Uid. Throws <code>UnknownUidException</code>
      * if such an entry does not exists.
+     *
+     * @param conn the LDAP connection.
+     * @param oclass the framework object class.
+     * @param uid the Uid.
+     * @return the entry DN.
      */
-    public static String getEntryDN(LdapConnection conn, ObjectClass oclass, Uid uid) {
+    public static String getEntryDN(final LdapConnection conn, final ObjectClass oclass, final Uid uid) {
         return findEntryDN(conn, oclass, uid, true, false);
     }
 
-    public static String getEntryDN(LdapConnection conn, ObjectClass oclass, Uid uid,
-            boolean ignoreCustomAnyObjectConfig) {
+    public static String getEntryDN(final LdapConnection conn, final ObjectClass oclass, final Uid uid,
+            final boolean ignoreCustomAnyObjectConfig) {
         return findEntryDN(conn, oclass, uid, true, ignoreCustomAnyObjectConfig);
     }
 
     /**
      * Returns the DN of the entry identified by the given Uid. May throw <code>UnknownUidException</code>
      * if such an entry does not exists, but not necessarily.
+     *
+     * @param conn the LDAP connection.
+     * @param oclass the framework object class.
+     * @param uid the Uid.
+     * @return the entry DN, or {@code null} if not found.
      */
-    public static String findEntryDN(LdapConnection conn, ObjectClass oclass, Uid uid) {
+    public static String findEntryDN(final LdapConnection conn, final ObjectClass oclass, final Uid uid) {
         return findEntryDN(conn, oclass, uid, false, false);
     }
 
     public static String findEntryDN(
-            LdapConnection conn,
-            ObjectClass oclass,
-            Uid uid,
-            boolean ignoreCustomAnyObjectConfig) {
+            final LdapConnection conn,
+            final ObjectClass oclass,
+            final Uid uid,
+            final boolean ignoreCustomAnyObjectConfig) {
 
         return findEntryDN(conn, oclass, uid, false, ignoreCustomAnyObjectConfig);
     }
@@ -97,16 +103,23 @@ public final class LdapSearches {
     /**
      * Finds the DN of the entry corresponding to the given Uid. If the <code>check</code>
      * parameter is false, the method will take the quickest path to return the DN, but will not necessarily
-     * check that an entry with the returned DN exists. If the <code>check</code> parameter is false,
+     * check that an entry with the returned DN exists. If the <code>check</code> parameter is true,
      * the method will throw a <code>UnknownUidException</code> if the entry identified
      * by the Uid does not exist.
+     *
+     * @param conn the LDAP connection.
+     * @param oclass the framework object class.
+     * @param uid the Uid.
+     * @param check whether to check that the entry exists.
+     * @param ignoreCustomAnyObjectConfig whether to ignore custom any object configuration.
+     * @return the entry DN.
      */
     protected static String findEntryDN(
-            LdapConnection conn,
-            ObjectClass oclass,
-            Uid uid,
-            boolean check,
-            boolean ignoreCustomAnyObjectConfig) {
+            final LdapConnection conn,
+            final ObjectClass oclass,
+            final Uid uid,
+            final boolean check,
+            final boolean ignoreCustomAnyObjectConfig) {
 
         LOG.ok("Searching for object {0} of class {1}", uid.getUidValue(), oclass.getObjectClassValue());
 
@@ -143,7 +156,11 @@ public final class LdapSearches {
     }
 
     public static List<ConnectorObject> findObjects(
-            LdapConnection conn, ObjectClass oclass, String baseDN, Attribute attr, String... attrsToGet) {
+            final LdapConnection conn,
+            final ObjectClass oclass,
+            final String baseDN,
+            final Attribute attr,
+            final String... attrsToGet) {
 
         LOG.ok("Searching for object with attribute {0} of class {1} in {2}",
                 attr, oclass.getObjectClassValue(), baseDN);
@@ -157,14 +174,7 @@ public final class LdapSearches {
         OperationOptionsBuilder builder = new OperationOptionsBuilder();
         builder.setAttributesToGet(attrsToGet);
 
-        LdapSearch search = new LdapSearch(conn, oclass, ldapFilter, new ResultsHandler() {
-
-            @Override
-            public boolean handle(final ConnectorObject object) {
-                result.add(object);
-                return true;
-            }
-        }, builder.build(), baseDN);
+        LdapSearch search = new LdapSearch(conn, oclass, ldapFilter, result::add, builder.build(), baseDN);
         search.execute();
         return result;
     }
@@ -185,7 +195,10 @@ public final class LdapSearches {
         return search.getSingleResult();
     }
 
-    public static LdapEntry getEntry(LdapConnection conn, LdapName entryDN, String... ldapAttrsToGet) {
+    public static LdapEntry getEntry(
+            final LdapConnection conn,
+            final LdapName entryDN,
+            final String... ldapAttrsToGet) {
         LOG.ok("Searching for entry {0}", entryDN);
 
         final List<LdapEntry> result = new ArrayList<>();
@@ -198,15 +211,11 @@ public final class LdapSearches {
         controls.setSearchScope(SearchControls.OBJECT_SCOPE);
         controls.setReturningAttributes(ldapAttrsToGet);
         LdapInternalSearch search = new LdapInternalSearch(conn, null,
-                Collections.singletonList(entryDN.toString()),
+                List.of(entryDN.toString()),
                 conn.getConfiguration().newDefaultSearchStrategy(true), controls);
-        search.execute(new LdapSearchResultsHandler() {
-
-            @Override
-            public boolean handle(String baseDN, SearchResult searchResult) {
-                result.add(LdapEntry.create(baseDN, searchResult));
-                return false;
-            }
+        search.execute((baseDN, searchResult) -> {
+            result.add(LdapEntry.create(baseDN, searchResult));
+            return false;
         });
         if (!result.isEmpty()) {
             return result.get(0);
@@ -220,7 +229,7 @@ public final class LdapSearches {
 
         LOG.ok("Searching for entries matching {0}", filter);
 
-        List<String> baseDNs = Arrays.asList(conn.getConfiguration().getBaseContexts());
+        List<String> baseDNs = List.of(conn.getConfiguration().getBaseContexts());
         SearchControls controls = LdapInternalSearch.createDefaultSearchControls();
         controls.setSearchScope(SearchControls.SUBTREE_SCOPE);
         controls.setReturningAttributes(ldapAttrsToGet);

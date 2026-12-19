@@ -32,7 +32,7 @@ import org.identityconnectors.framework.common.objects.AttributeDelta;
 import org.identityconnectors.framework.common.objects.AttributeDeltaBuilder;
 
 /**
- * Uses the <tt>nsAccountLock</tt> attribute to implement enable/disable.
+ * Uses the {@code nsAccountLock} attribute to implement enable/disable.
  *
  * Setting the attribute nsAccountLock to true will disable a users account and prevent
  * them from binding to the directory.

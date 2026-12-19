@@ -31,7 +31,7 @@ public final class ChangeLogAttributes {
 
     private final int lastChangeNumber;
 
-    public ChangeLogAttributes(String changeLogContext, int firstChangeNumber, int lastChangeNumber) {
+    public ChangeLogAttributes(final String changeLogContext, final int firstChangeNumber, final int lastChangeNumber) {
         this.changeLogContext = changeLogContext;
         this.firstChangeNumber = firstChangeNumber;
         this.lastChangeNumber = lastChangeNumber;

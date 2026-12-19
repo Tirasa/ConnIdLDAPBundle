@@ -1,30 +1,28 @@
 /*
  * ====================
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS HEADER.
- * 
- * Copyright 2008-2009 Sun Microsystems, Inc. All rights reserved.     
- * 
- * The contents of this file are subject to the terms of the Common Development 
- * and Distribution License("CDDL") (the "License").  You may not use this file 
+ *
+ * Copyright 2008-2009 Sun Microsystems, Inc. All rights reserved.
+ *
+ * The contents of this file are subject to the terms of the Common Development
+ * and Distribution License("CDDL") (the "License").  You may not use this file
  * except in compliance with the License.
- * 
- * You can obtain a copy of the License at 
+ *
+ * You can obtain a copy of the License at
  * http://opensource.org/licenses/cddl1.php
- * See the License for the specific language governing permissions and limitations 
- * under the License. 
- * 
+ * See the License for the specific language governing permissions and limitations
+ * under the License.
+ *
  * When distributing the Covered Code, include this CDDL Header Notice in each file
  * and include the License file at http://opensource.org/licenses/cddl1.php.
- * If applicable, add the following below this CDDL Header, with the fields 
- * enclosed by brackets [] replaced by your own identifying information: 
+ * If applicable, add the following below this CDDL Header, with the fields
+ * enclosed by brackets [] replaced by your own identifying information:
  * "Portions Copyrighted [year] [name of copyright owner]"
  * ====================
  * Portions Copyrighted 2011 ConnId.
  */
 package net.tirasa.connid.bundles.ldap.search;
 
-import com.sun.jndi.ldap.ctl.VirtualListViewControl;
-import com.sun.jndi.ldap.ctl.VirtualListViewResponseControl;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -42,7 +40,7 @@ import org.identityconnectors.common.logging.Log;
 
 public class VlvIndexSearchStrategy extends LdapSearchStrategy {
 
-    private static Log LOG = Log.getLog(VlvIndexSearchStrategy.class);
+    private static final Log LOG = Log.getLog(VlvIndexSearchStrategy.class);
 
     protected final String vlvIndexAttr;
 
@@ -108,7 +106,7 @@ public class VlvIndexSearchStrategy extends LdapSearchStrategy {
             // (because processing the response controls might throw exceptions that
             // invalidate anything we might have sent otherwise).
             // So storing the results before actually sending them to the handler.
-            List<SearchResult> resultList = new ArrayList<SearchResult>(pageSize);
+            List<SearchResult> resultList = new ArrayList<>(pageSize);
 
             NamingEnumeration<SearchResult> results = ctx.search(baseDN, query, searchControls);
             try {
@@ -164,17 +162,17 @@ public class VlvIndexSearchStrategy extends LdapSearchStrategy {
         return true;
     }
 
-    protected void processResponseControls(Control[] controls) throws NamingException {
+    protected void processResponseControls(final Control[] controls) throws IOException, NamingException {
         if (controls != null) {
             for (Control control : controls) {
-                if (control instanceof SortResponseControl) {
-                    SortResponseControl sortControl = (SortResponseControl) control;
+                if (control instanceof SortResponseControl sortControl) {
                     if (!sortControl.isSorted() || (sortControl.getResultCode() != 0)) {
                         throw sortControl.getException();
                     }
                 }
-                if (control instanceof VirtualListViewResponseControl) {
-                    VirtualListViewResponseControl vlvControl = (VirtualListViewResponseControl) control;
+                if (VirtualListViewResponseControl.OID.equals(control.getID())) {
+                    VirtualListViewResponseControl vlvControl =
+                            VirtualListViewResponseControl.decode(control.getEncodedValue());
                     if (vlvControl.getResultCode() == 0) {
                         lastListSize = vlvControl.getListSize();
                         cookie = vlvControl.getContextID();

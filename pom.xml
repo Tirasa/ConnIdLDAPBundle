@@ -30,7 +30,7 @@
   <parent>
     <groupId>net.tirasa.connid</groupId>
     <artifactId>connid</artifactId>
-    <version>1.5.2.1</version>
+    <version>1.7.2.0</version>
   </parent>
 
   <groupId>net.tirasa.connid.bundles</groupId>
@@ -55,7 +55,7 @@
     <connection>scm:git:git@github.com:Tirasa/ConnIdLDAPBundle.git</connection>
     <url>scm:git:git@github.com:Tirasa/ConnIdLDAPBundle.git</url>
     <developerConnection>scm:git:git@github.com:Tirasa/ConnIdLDAPBundle.git</developerConnection>
-    <tag>net.tirasa.connid.bundles.ldap-1.5.11</tag>
+    <tag>HEAD</tag>
   </scm>
 
   <issueManagement>
@@ -69,7 +69,7 @@
   </ciManagement>
 
   <properties>
-    <connid.version>1.5.2.1</connid.version>
+    <connid.version>1.7.2.0</connid.version>
 
     <opendj.host>localhost</opendj.host>
     <opendj.port>1389</opendj.port>
@@ -78,8 +78,8 @@
     <opendj.credentials>password</opendj.credentials>
     <opendj.baseDN>dc=example,dc=com</opendj.baseDN>
         
+    <targetJdk>21</targetJdk>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <netbeans.hint.license>connid</netbeans.hint.license>
   </properties>
 
   <dependencies>
@@ -93,12 +93,6 @@
       <groupId>net.tirasa.connid</groupId>
       <artifactId>connector-framework-internal</artifactId>
       <version>${connid.version}</version>
-    </dependency>
-        
-    <dependency>
-      <groupId>org.glassfish.main.external</groupId>
-      <artifactId>ldapbp-repackaged</artifactId>
-      <version>5.0</version>
     </dependency>
         
     <!-- TEST -->
@@ -126,21 +120,57 @@
 
   <build>
     <plugins>
-            
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+        <inherited>false</inherited>
+        <configuration>
+          <release>${targetJdk}</release>
+          <useIncrementalCompilation>false</useIncrementalCompilation>
+          <showWarnings>true</showWarnings>
+          <showDeprecation>true</showDeprecation>
+          <compilerArgument>-Xlint:unchecked</compilerArgument>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-checkstyle-plugin</artifactId>
+        <configuration>
+          <configLocation>https://raw.githubusercontent.com/Tirasa/ConnId/master/java/src/main/resources/checkstyle.xml</configLocation>
+          <includeTestSourceDirectory>true</includeTestSourceDirectory>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.geronimo.genesis.plugins</groupId>
+        <artifactId>tools-maven-plugin</artifactId>
+        <version>1.4</version>
+        <configuration>
+          <!-- Fail the build if any artifacts are missing legal files -->
+          <strict>true</strict>
+          <requiredFiles>
+            <requiredFile>LICENSE</requiredFile>
+          </requiredFiles>
+        </configuration>
+        <executions>
+          <execution>
+            <id>verify-legal-files</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>verify-legal-files</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
       <plugin>
         <groupId>com.mycila</groupId>
         <artifactId>license-maven-plugin</artifactId>
-        <inherited>true</inherited>
+        <inherited>false</inherited>
         <configuration>
-          <header>https://raw.githubusercontent.com/Tirasa/ConnId/connid-${connid.version}/java/src/main/resources/header.txt</header>
-          <headerDefinitions>
-            <headerDefinition>https://raw.githubusercontent.com/Tirasa/ConnId/connid-${connid.version}/java/src/main/resources/java-single-star.xml</headerDefinition>
-          </headerDefinitions>          
-          <excludes>
-            <exclude>README.md</exclude>
-            <exclude>**/LICENSE*</exclude>
-            <exclude>**/.*</exclude>
-          </excludes>
+          <skip>true</skip>
         </configuration>
       </plugin>
 
@@ -239,30 +269,9 @@
       </plugin>
 
       <plugin>
-        <groupId>org.apache.geronimo.genesis.plugins</groupId>
-        <artifactId>tools-maven-plugin</artifactId>
-        <version>1.4</version>
-        <configuration>
-          <requiredFiles>
-            <requiredFile>LICENSE</requiredFile>
-          </requiredFiles>
-          <!-- Fail the build if any artifacts are missing legal files -->
-          <strict>true</strict>
-        </configuration>
-        <executions>
-          <execution>
-            <id>verify-legal-files</id>
-            <phase>verify</phase>
-            <goals>
-              <goal>verify-legal-files</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
-
-      <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.7.0</version>
         <inherited>true</inherited>
         <configuration>
           <skipTests>true</skipTests>
@@ -272,7 +281,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-failsafe-plugin</artifactId>
-        <version>3.5.6</version>
+        <version>3.7.0</version>
         <configuration>
           <redirectTestOutputToFile>true</redirectTestOutputToFile>
           <runOrder>alphabetical</runOrder>
@@ -354,36 +363,4 @@
       </testResource>
     </testResources>
   </build>
-
-  <profiles>
-    <profile>
-      <id>java11+</id>
-      <activation>
-        <jdk>[11,)</jdk>
-      </activation>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-failsafe-plugin</artifactId>
-            <inherited>true</inherited>
-            <configuration>
-              <argLine>
-                --add-exports java.naming/com.sun.jndi.ldap=ALL-UNNAMED
-              </argLine>
-            </configuration>
-          </plugin>
-
-          <plugin>
-            <groupId>org.codehaus.mojo</groupId>
-            <artifactId>ianal-maven-plugin</artifactId>
-            <configuration>
-              <skip>true</skip>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-  </profiles>
-
 </project>

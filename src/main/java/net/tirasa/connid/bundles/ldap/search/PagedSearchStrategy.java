@@ -37,11 +37,11 @@ import javax.naming.ldap.LdapContext;
 import javax.naming.ldap.PagedResultsControl;
 import javax.naming.ldap.PagedResultsResponseControl;
 import javax.naming.ldap.SortControl;
-import org.identityconnectors.common.logging.Log;
-import org.identityconnectors.framework.spi.SearchResultsHandler;
 import org.identityconnectors.common.StringUtil;
+import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
 import org.identityconnectors.framework.common.objects.SortKey;
+import org.identityconnectors.framework.spi.SearchResultsHandler;
 
 public class PagedSearchStrategy extends LdapSearchStrategy {
 
@@ -172,8 +172,8 @@ public class PagedSearchStrategy extends LdapSearchStrategy {
     protected PagedResultsResponseControl getPagedControl(final Control[] controls) {
         if (controls != null) {
             for (Control control : controls) {
-                if (control instanceof PagedResultsResponseControl) {
-                    return (PagedResultsResponseControl) control;
+                if (control instanceof PagedResultsResponseControl responseControl) {
+                    return responseControl;
                 }
             }
         }

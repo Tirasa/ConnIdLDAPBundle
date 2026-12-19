@@ -1,18 +1,18 @@
-/* 
+/*
  * ====================
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS HEADER.
- * 
+ *
  * Copyright 2008-2009 Sun Microsystems, Inc. All rights reserved.
- * 
+ *
  * The contents of this file are subject to the terms of the Common Development
  * and Distribution License("CDDL") (the "License").  You may not use this file
  * except in compliance with the License.
- * 
+ *
  * You can obtain a copy of the License at
  * http://opensource.org/licenses/cddl1.php
  * See the License for the specific language governing permissions and limitations
  * under the License.
- * 
+ *
  * When distributing the Covered Code, include this CDDL Header Notice in each file
  * and include the License file at http://opensource.org/licenses/cddl1.php.
  * If applicable, add the following below this CDDL Header, with the fields
@@ -23,10 +23,11 @@
  */
 package net.tirasa.connid.bundles.ldap.commons;
 
-import java.util.List;
-import java.util.Set;
 import static org.identityconnectors.common.CollectionUtil.newReadOnlyList;
 import static org.identityconnectors.common.CollectionUtil.newReadOnlySet;
+
+import java.util.List;
+import java.util.Set;
 import org.identityconnectors.framework.common.objects.AttributeInfo;
 import org.identityconnectors.framework.common.objects.ObjectClass;
 
@@ -70,7 +71,7 @@ public class ObjectClassMappingConfig {
         return ldapClasses;
     }
 
-    public final void setLdapClasses(List<String> ldapClasses) {
+    public final void setLdapClasses(final List<String> ldapClasses) {
         this.ldapClasses = newReadOnlyList(ldapClasses);
     }
 
@@ -82,7 +83,7 @@ public class ObjectClassMappingConfig {
         return shortNameLdapAttributes;
     }
 
-    public void setShortNameLdapAttributes(List<String> shortNameLdapAttributes) {
+    public void setShortNameLdapAttributes(final List<String> shortNameLdapAttributes) {
         this.shortNameLdapAttributes = newReadOnlyList(shortNameLdapAttributes);
     }
 
@@ -96,9 +97,8 @@ public class ObjectClassMappingConfig {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (o instanceof ObjectClassMappingConfig) {
-            ObjectClassMappingConfig that = (ObjectClassMappingConfig) o;
+    public boolean equals(final Object o) {
+        if (o instanceof ObjectClassMappingConfig that) {
             if (!objectClass.equals(that.objectClass)) {
                 return false;
             }

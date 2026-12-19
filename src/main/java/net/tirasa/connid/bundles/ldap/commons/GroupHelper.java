@@ -26,7 +26,6 @@ package net.tirasa.connid.bundles.ldap.commons;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -49,13 +48,13 @@ import org.identityconnectors.framework.common.exceptions.ConnectorException;
 public class GroupHelper {
 
     private static final List<String> OBJECT_CLASSES_WITH_MANDATORY_MEMB_ATTR =
-            Arrays.asList("groupOfNames", "groupOfUniqueNames");
+            List.of("groupOfNames", "groupOfUniqueNames");
 
     private static final Log LOG = Log.getLog(GroupHelper.class);
 
     private final LdapConnection conn;
 
-    public GroupHelper(LdapConnection conn) {
+    public GroupHelper(final LdapConnection conn) {
         this.conn = conn;
     }
 
@@ -64,6 +63,8 @@ public class GroupHelper {
      * <code>memberUid</code> attributes, and the values of this attributes are the
      * <code>uid</code> attributes of the group members. So this method returns
      * <code>"uid"</code>.
+     *
+     * @return the POSIX reference attribute name.
      */
     public static String getPosixRefAttribute() {
         return "uid";
@@ -77,24 +78,24 @@ public class GroupHelper {
         return memberAttr;
     }
 
-    public List<String> getLdapGroups(String entryDN) {
+    public List<String> getLdapGroups(final String entryDN) {
         LOG.ok("Retrieving LDAP groups for {0}", entryDN);
-        String filter = createAttributeFilter(getLdapGroupMemberAttribute(), Collections.singletonList(entryDN));
+        String filter = createAttributeFilter(getLdapGroupMemberAttribute(), List.of(entryDN));
         ToDNHandler handler = new ToDNHandler();
         LdapSearches.findEntries(handler, conn, filter);
         return handler.getResults();
     }
 
-    public Set<GroupMembership> getLdapGroupMemberships(String entryDN) {
+    public Set<GroupMembership> getLdapGroupMemberships(final String entryDN) {
         LOG.ok("Retrieving LDAP group memberships for {0}", entryDN);
-        String filter = createAttributeFilter(getLdapGroupMemberAttribute(), Collections.singletonList(entryDN));
+        String filter = createAttributeFilter(getLdapGroupMemberAttribute(), List.of(entryDN));
         ToGroupMembershipHandler handler = new ToGroupMembershipHandler();
         handler.setMemberRef(entryDN);
         LdapSearches.findEntries(handler, conn, filter);
         return handler.getResults();
     }
 
-    public void addLdapGroupMemberships(String entryDN, Collection<String> groupDNs) {
+    public void addLdapGroupMemberships(final String entryDN, final Collection<String> groupDNs) {
         LOG.ok("Adding {0} to LDAP groups {1}", entryDN, groupDNs);
         String ldapGroupMemberAttribute = getLdapGroupMemberAttribute();
         for (String groupDN : groupDNs) {
@@ -102,7 +103,7 @@ public class GroupHelper {
         }
     }
 
-    public void removeLdapGroupMemberships(String entryDN, Collection<String> groupDNs) {
+    public void removeLdapGroupMemberships(final String entryDN, final Collection<String> groupDNs) {
         LOG.ok("Removing {0} from LDAP groups {1}", entryDN, groupDNs);
         String ldapGroupMemberAttribute = getLdapGroupMemberAttribute();
         for (String groupDN : groupDNs) {
@@ -110,7 +111,7 @@ public class GroupHelper {
         }
     }
 
-    public void modifyLdapGroupMemberships(Modification<GroupMembership> mod) {
+    public void modifyLdapGroupMemberships(final Modification<GroupMembership> mod) {
         LOG.ok("Modifying LDAP group memberships: removing {0}, adding {1}", mod.getRemoved(), mod.getAdded());
         String ldapGroupMemberAttribute = getLdapGroupMemberAttribute();
         for (GroupMembership membership : mod.getRemoved()) {
@@ -121,7 +122,7 @@ public class GroupHelper {
         }
     }
 
-    public List<String> getPosixGroups(Collection<String> posixRefAttrs) {
+    public List<String> getPosixGroups(final Collection<String> posixRefAttrs) {
         LOG.ok("Retrieving POSIX groups for {0}", posixRefAttrs);
         String filter = createAttributeFilter("memberUid", posixRefAttrs);
         ToDNHandler handler = new ToDNHandler();
@@ -129,32 +130,32 @@ public class GroupHelper {
         return handler.getResults();
     }
 
-    public Set<GroupMembership> getPosixGroupMemberships(Collection<String> posixRefAttrs) {
+    public Set<GroupMembership> getPosixGroupMemberships(final Collection<String> posixRefAttrs) {
         LOG.ok("Retrieving POSIX group memberships for ", posixRefAttrs);
         ToGroupMembershipHandler handler = new ToGroupMembershipHandler();
         for (String posixRefAttr : posixRefAttrs) {
-            String filter = createAttributeFilter("memberUid", Collections.singletonList(posixRefAttr));
+            String filter = createAttributeFilter("memberUid", List.of(posixRefAttr));
             handler.setMemberRef(posixRefAttr);
             LdapSearches.findEntries(handler, conn, filter);
         }
         return handler.getResults();
     }
 
-    public void addPosixGroupMemberships(String posixRefAttr, Collection<String> groupDNs) {
+    public void addPosixGroupMemberships(final String posixRefAttr, final Collection<String> groupDNs) {
         LOG.ok("Adding {0} to POSIX groups {1}", posixRefAttr, groupDNs);
         for (String groupDN : groupDNs) {
             addMemberToGroup("memberUid", posixRefAttr, groupDN);
         }
     }
 
-    public void removePosixGroupMemberships(Set<GroupMembership> memberships) {
+    public void removePosixGroupMemberships(final Set<GroupMembership> memberships) {
         LOG.ok("Removing POSIX group memberships {0}", memberships);
         for (GroupMembership membership : memberships) {
             removeMemberFromGroup("memberUid", membership.getMemberRef(), membership.getGroupDN());
         }
     }
 
-    public void modifyPosixGroupMemberships(Modification<GroupMembership> mod) {
+    public void modifyPosixGroupMemberships(final Modification<GroupMembership> mod) {
         LOG.ok("Modifying POSIX group memberships: removing {0}, adding {1}",
                 mod.getRemoved(), mod.getAdded());
         for (GroupMembership membership : mod.getRemoved()) {
@@ -195,7 +196,7 @@ public class GroupHelper {
         }
     }
 
-    private String createAttributeFilter(String memberAttr, Collection<?> memberValues) {
+    private String createAttributeFilter(final String memberAttr, final Collection<?> memberValues) {
         StringBuilder builder = new StringBuilder();
         boolean multi = memberValues.size() > 1;
         if (multi) {
@@ -214,7 +215,7 @@ public class GroupHelper {
         return builder.toString();
     }
 
-    private void addMemberToGroup(String memberAttr, String memberValue, String groupDN) {
+    private void addMemberToGroup(final String memberAttr, final String memberValue, final String groupDN) {
         BasicAttribute attr = new BasicAttribute(memberAttr, memberValue);
         ModificationItem item = new ModificationItem(DirContext.ADD_ATTRIBUTE, attr);
         try {
@@ -226,7 +227,7 @@ public class GroupHelper {
         }
     }
 
-    private void removeMemberFromGroup(String memberAttr, String memberValue, String groupDN) {
+    private void removeMemberFromGroup(final String memberAttr, final String memberValue, final String groupDN) {
         BasicAttribute attr = new BasicAttribute(memberAttr, memberValue);
         ModificationItem item = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, attr);
         try {
@@ -242,7 +243,7 @@ public class GroupHelper {
 
         private final String groupDN;
 
-        public GroupMembership(String memberRef, String groupDn) {
+        public GroupMembership(final String memberRef, final String groupDn) {
             this.memberRef = memberRef;
             this.groupDN = groupDn;
         }
@@ -261,9 +262,8 @@ public class GroupHelper {
         }
 
         @Override
-        public boolean equals(Object o) {
-            if (o instanceof GroupMembership) {
-                GroupMembership that = (GroupMembership) o;
+        public boolean equals(final Object o) {
+            if (o instanceof GroupMembership that) {
                 if (!memberRef.equals(that.memberRef)) {
                     return false;
                 }
@@ -288,12 +288,12 @@ public class GroupHelper {
 
         private Set<T> effectiveRemoved;
 
-        public void add(T item) {
+        public void add(final T item) {
             added.add(item);
             invalidate();
         }
 
-        public void addAll(Collection<? extends T> items) {
+        public void addAll(final Collection<? extends T> items) {
             for (T item : items) {
                 added.add(item);
             }
@@ -313,12 +313,12 @@ public class GroupHelper {
             return effectiveAdded;
         }
 
-        public void remove(T item) {
+        public void remove(final T item) {
             removed.add(item);
             invalidate();
         }
 
-        public void removeAll(Collection<? extends T> items) {
+        public void removeAll(final Collection<? extends T> items) {
             for (T item : items) {
                 removed.add(item);
             }
@@ -348,7 +348,7 @@ public class GroupHelper {
         private final List<String> results = new ArrayList<>();
 
         @Override
-        public boolean handle(String baseDN, SearchResult searchResult)
+        public boolean handle(final String baseDN, final SearchResult searchResult)
                 throws NamingException {
 
             results.add(LdapEntry.create(baseDN, searchResult).getDN().toString());
@@ -366,12 +366,12 @@ public class GroupHelper {
 
         private String memberRef;
 
-        public void setMemberRef(String memberRef) {
+        public void setMemberRef(final String memberRef) {
             this.memberRef = memberRef;
         }
 
         @Override
-        public boolean handle(String baseDN, SearchResult searchResult)
+        public boolean handle(final String baseDN, final SearchResult searchResult)
                 throws NamingException {
 
             LdapName groupDN = LdapEntry.create(baseDN, searchResult).getDN();

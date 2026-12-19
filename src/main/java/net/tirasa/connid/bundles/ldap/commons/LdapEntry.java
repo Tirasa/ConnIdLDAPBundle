@@ -1,18 +1,18 @@
-/* 
+/*
  * ====================
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS HEADER.
- * 
+ *
  * Copyright 2008-2009 Sun Microsystems, Inc. All rights reserved.
- * 
+ *
  * The contents of this file are subject to the terms of the Common Development
  * and Distribution License("CDDL") (the "License").  You may not use this file
  * except in compliance with the License.
- * 
+ *
  * You can obtain a copy of the License at
  * http://opensource.org/licenses/cddl1.php
  * See the License for the specific language governing permissions and limitations
  * under the License.
- * 
+ *
  * When distributing the Covered Code, include this CDDL Header Notice in each file
  * and include the License file at http://opensource.org/licenses/cddl1.php.
  * If applicable, add the following below this CDDL Header, with the fields
@@ -24,20 +24,18 @@
 package net.tirasa.connid.bundles.ldap.commons;
 
 import static java.util.Collections.unmodifiableSet;
+import static net.tirasa.connid.bundles.ldap.commons.LdapUtil.quietCreateLdapName;
 import static org.identityconnectors.common.CollectionUtil.newCaseInsensitiveMap;
 import static org.identityconnectors.common.CollectionUtil.newCaseInsensitiveSet;
-import static net.tirasa.connid.bundles.ldap.commons.LdapUtil.quietCreateLdapName;
 
 import java.util.Map;
 import java.util.Set;
-
 import javax.naming.InvalidNameException;
 import javax.naming.directory.Attribute;
 import javax.naming.directory.Attributes;
 import javax.naming.directory.BasicAttribute;
 import javax.naming.directory.SearchResult;
 import javax.naming.ldap.LdapName;
-
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
 
 public abstract class LdapEntry {
@@ -53,15 +51,15 @@ public abstract class LdapEntry {
         ENTRY_DN_ATTRS = unmodifiableSet(set);
     }
 
-    public static LdapEntry create(String baseDN, SearchResult result) {
+    public static LdapEntry create(final String baseDN, final SearchResult result) {
         return new SearchResultBased(baseDN, result);
     }
 
-    public static LdapEntry create(String entryDN, Attributes attributes) {
+    public static LdapEntry create(final String entryDN, final Attributes attributes) {
         return new Simple(entryDN, attributes);
     }
 
-    public static boolean isDNAttribute(String attrID) {
+    public static boolean isDNAttribute(final String attrID) {
         return ENTRY_DN_ATTRS.contains(attrID);
     }
 
@@ -69,7 +67,7 @@ public abstract class LdapEntry {
 
     public abstract LdapName getDN();
 
-    private static LdapName join(String name, String baseDN) {
+    private static LdapName join(final String name, final String baseDN) {
         LdapName result = quietCreateLdapName(cleanNameToParse(name));
         if (baseDN != null) {
             LdapName contextName = quietCreateLdapName(baseDN);
@@ -83,7 +81,7 @@ public abstract class LdapEntry {
     }
 
     // Copied from adapter, but not clear why it is needed.
-    private static String cleanNameToParse(String name) {
+    private static String cleanNameToParse(final String name) {
         String nameToParse = name;
 
         // Remove any extra leading double quote.
@@ -109,7 +107,7 @@ public abstract class LdapEntry {
 
         private LdapName dn;
 
-        public SearchResultBased(String baseDN, SearchResult result) {
+        SearchResultBased(final String baseDN, final SearchResult result) {
             assert result != null;
 
             this.baseDN = baseDN;
@@ -137,7 +135,7 @@ public abstract class LdapEntry {
             return dn;
         }
 
-        private String getDNFromLdapUrl(String url) {
+        private String getDNFromLdapUrl(final String url) {
             int schemeEndPos = url.indexOf("://");
             if (schemeEndPos < 0) {
                 return null;
@@ -158,7 +156,7 @@ public abstract class LdapEntry {
 
         private LdapName dn;
 
-        public Simple(String entryDN, Attributes attributes) {
+        Simple(final String entryDN, final Attributes attributes) {
             assert entryDN != null;
             assert attributes != null;
 
@@ -180,7 +178,7 @@ public abstract class LdapEntry {
         }
     }
 
-    private final static class DNAttributes extends AppendingAttributes {
+    private static final class DNAttributes extends AppendingAttributes {
 
         private static final long serialVersionUID = 1L;
 
@@ -188,7 +186,7 @@ public abstract class LdapEntry {
 
         private final Map<String, Attribute> dnAttributes = newCaseInsensitiveMap();
 
-        public DNAttributes(LdapEntry ldapEntry, Attributes delegate) {
+        DNAttributes(final LdapEntry ldapEntry, final Attributes delegate) {
             super(delegate);
             this.ldapEntry = ldapEntry;
         }
@@ -199,7 +197,7 @@ public abstract class LdapEntry {
         }
 
         @Override
-        protected Attribute getAttributeToAppend(String attrID) {
+        protected Attribute getAttributeToAppend(final String attrID) {
             if (ENTRY_DN_ATTRS.contains(attrID)) {
                 Attribute result = dnAttributes.get(attrID);
                 if (result == null) {

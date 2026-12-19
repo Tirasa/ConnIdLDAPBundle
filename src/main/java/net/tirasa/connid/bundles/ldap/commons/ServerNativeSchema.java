@@ -1,18 +1,18 @@
-/* 
+/*
  * ====================
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS HEADER.
- * 
+ *
  * Copyright 2008-2009 Sun Microsystems, Inc. All rights reserved.
- * 
+ *
  * The contents of this file are subject to the terms of the Common Development
  * and Distribution License("CDDL") (the "License").  You may not use this file
  * except in compliance with the License.
- * 
+ *
  * You can obtain a copy of the License at
  * http://opensource.org/licenses/cddl1.php
  * See the License for the specific language governing permissions and limitations
  * under the License.
- * 
+ *
  * When distributing the Covered Code, include this CDDL Header Notice in each file
  * and include the License file at http://opensource.org/licenses/cddl1.php.
  * If applicable, add the following below this CDDL Header, with the fields
@@ -35,9 +35,9 @@ import javax.naming.NamingEnumeration;
 import javax.naming.NamingException;
 import javax.naming.directory.Attributes;
 import javax.naming.directory.DirContext;
-import org.identityconnectors.framework.common.objects.AttributeInfo.Flags;
 import net.tirasa.connid.bundles.ldap.LdapConnection;
 import org.identityconnectors.common.CollectionUtil;
+import org.identityconnectors.framework.common.objects.AttributeInfo.Flags;
 
 /**
  * Implements {@link LdapNativeSchema} by reading it from the server.
@@ -69,7 +69,7 @@ public class ServerNativeSchema implements LdapNativeSchema {
         LDAP_DIRECTORY_ATTRS.add("modifiersName");
     }
 
-    public ServerNativeSchema(LdapConnection conn)
+    public ServerNativeSchema(final LdapConnection conn)
             throws NamingException {
         this.conn = conn;
         LDAP_DIRECTORY_ATTRS.add(this.conn.getConfiguration().getDnAttribute());
@@ -88,19 +88,19 @@ public class ServerNativeSchema implements LdapNativeSchema {
     }
 
     @Override
-    public Set<String> getRequiredAttributes(String ldapClass) {
+    public Set<String> getRequiredAttributes(final String ldapClass) {
         return getAttributes(ldapClass, true);
     }
 
     @Override
-    public Set<String> getOptionalAttributes(String ldapClass) {
+    public Set<String> getOptionalAttributes(final String ldapClass) {
         return getAttributes(ldapClass, false);
     }
 
-    private Set<String> getAttributes(String ldapClass, boolean required) {
+    private Set<String> getAttributes(final String ldapClass, final boolean required) {
         Set<String> result = CollectionUtil.newCaseInsensitiveSet();
-        Queue<String> queue = new LinkedList<String>();
-        Set<String> visited = new HashSet<String>();
+        Queue<String> queue = new LinkedList<>();
+        Set<String> visited = new HashSet<>();
         queue.add(ldapClass);
 
         while (!queue.isEmpty()) {
@@ -122,9 +122,9 @@ public class ServerNativeSchema implements LdapNativeSchema {
     }
 
     @Override
-    public Set<String> getEffectiveObjectClasses(String ldapClass) {
+    public Set<String> getEffectiveObjectClasses(final String ldapClass) {
         Set<String> result = CollectionUtil.newCaseInsensitiveSet();
-        Queue<String> classQueue = new LinkedList<String>();
+        Queue<String> classQueue = new LinkedList<>();
         classQueue.add(ldapClass);
 
         while (!classQueue.isEmpty()) {
@@ -142,7 +142,7 @@ public class ServerNativeSchema implements LdapNativeSchema {
     }
 
     @Override
-    public LdapAttributeType getAttributeDescription(String ldapAttrName) {
+    public LdapAttributeType getAttributeDescription(final String ldapAttrName) {
         return attrName2Type.get(ldapAttrName);
     }
 

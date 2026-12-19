@@ -50,7 +50,7 @@ public abstract class LdapModifyOperation {
 
     protected final GroupHelper groupHelper;
 
-    public LdapModifyOperation(LdapConnection conn) {
+    public LdapModifyOperation(final LdapConnection conn) {
         this.conn = conn;
         groupHelper = new GroupHelper(conn);
     }
@@ -99,7 +99,9 @@ public abstract class LdapModifyOperation {
 
         byte[] salt = {};
 
-        if (algorithm.equalsIgnoreCase("SSHA256") || algorithm.equalsIgnoreCase("SSHA") || algorithm.equalsIgnoreCase("SMD5")) {
+        if (algorithm.equalsIgnoreCase("SSHA256")
+                || algorithm.equalsIgnoreCase("SSHA")
+                || algorithm.equalsIgnoreCase("SMD5")) {
             Random rand = new Random();
             rand.setSeed(System.currentTimeMillis() + randSeed);
             // A RSA whitepaper <http://www.rsasecurity.com/solutions/developers/whitepapers/Article3-PBE.pdf>
@@ -176,7 +178,7 @@ public abstract class LdapModifyOperation {
 
         private Set<GroupMembership> posixGroupMemberships;
 
-        public PosixGroupMember(String entryDN) {
+        public PosixGroupMember(final String entryDN) {
             this.entryDN = entryDN;
         }
 

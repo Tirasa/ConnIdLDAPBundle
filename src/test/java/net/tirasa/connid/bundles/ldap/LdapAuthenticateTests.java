@@ -74,7 +74,7 @@ public class LdapAuthenticateTests extends LdapConnectorTestBase {
         uid = facade.resolveUsername(ObjectClass.ACCOUNT, BUGS_BUNNY_SN, options);
         assertEquals(bugs.getUid(), uid);
 
-        // Should not be possible to authenticate with the attributes from the 
+        // Should not be possible to authenticate with the attributes from the
         // default configuration ("cn"...
         try {
             facade.authenticate(ObjectClass.ACCOUNT, BUGS_BUNNY_CN,

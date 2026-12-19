@@ -32,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Arrays;
+import java.util.List;
 import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.security.GuardedByteArray;
 import org.identityconnectors.framework.common.exceptions.ConfigurationException;
@@ -321,8 +322,8 @@ public class LdapConfigurationTests {
         assertEquals(0, config.getBaseContexts().length);
         assertEquals("userPassword", config.getPasswordAttribute());
         assertEquals(CollectionUtil.newList("top", "person", "organizationalPerson", "inetOrgPerson"),
-                Arrays.asList(config.getAccountObjectClasses()));
-        assertEquals(CollectionUtil.newList("uid", "cn"), Arrays.asList(config.getAccountUserNameAttributes()));
+                List.of(config.getAccountObjectClasses()));
+        assertEquals(CollectionUtil.newList("uid", "cn"), List.of(config.getAccountUserNameAttributes()));
         assertNull(config.getAccountSearchFilter());
         assertEquals("uniqueMember", config.getGroupMemberAttribute());
         assertFalse(config.isMaintainLdapGroupMembership());
@@ -351,8 +352,8 @@ public class LdapConfigurationTests {
         assertNull(config.getGroupSearchFilter());
         assertEquals(0, config.getReadTimeout());
         assertEquals(0, config.getConnectTimeout());
-        assertEquals(CollectionUtil.newList("top"), Arrays.asList(config.getAnyObjectClasses()));
-        assertEquals(CollectionUtil.newList("entryUUID"), Arrays.asList(config.getAnyObjectNameAttributes()));
+        assertEquals(CollectionUtil.newList("top"), List.of(config.getAnyObjectClasses()));
+        assertEquals(CollectionUtil.newList("entryUUID"), List.of(config.getAnyObjectNameAttributes()));
         assertEquals(OperationOptions.SCOPE_SUBTREE, config.getUserSearchScope());
         assertEquals(OperationOptions.SCOPE_SUBTREE, config.getGroupSearchScope());
         assertEquals(OperationOptions.SCOPE_SUBTREE, config.getAnyObjectSearchScope());
@@ -463,16 +464,16 @@ public class LdapConfigurationTests {
     }
 
     @Test
-    public void sslAndStartTLSEnabled(){
+    public void sslAndStartTLSEnabled() {
         config.setSsl(true);
         config.setStartTLSEnabled(true);
         assertThrows(ConfigurationException.class, () -> config.validate());
         config.setSsl(false);
         config.setStartTLSEnabled(true);
         assertDoesNotThrow(() -> config.validate());
-    } 
-    
-    private static void assertCanValidate(LdapConfiguration config) {
+    }
+
+    private static void assertCanValidate(final LdapConfiguration config) {
         try {
             config.validate();
         } catch (Exception e) {

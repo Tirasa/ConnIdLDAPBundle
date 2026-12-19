@@ -27,15 +27,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
-import com.sun.jndi.ldap.ctl.PagedResultsControl;
-import com.sun.jndi.ldap.ctl.VirtualListViewControl;
 import javax.naming.Context;
 import javax.naming.NamingException;
 import javax.naming.directory.Attributes;
+import javax.naming.ldap.PagedResultsControl;
+import net.tirasa.connid.bundles.ldap.LdapConnection.ServerType;
 import net.tirasa.connid.bundles.ldap.commons.LdapUtil;
+import net.tirasa.connid.bundles.ldap.search.VirtualListViewControl;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
-import net.tirasa.connid.bundles.ldap.LdapConnection.ServerType;
 import org.junit.jupiter.api.Test;
 
 public class LdapConnectionTests extends LdapConnectorTestBase {
@@ -56,7 +56,7 @@ public class LdapConnectionTests extends LdapConnectorTestBase {
         config.setStartTLSEnabled(true);
         checkConnection(config);
     }
-    
+
     @Test
     public void failover() throws NamingException {
         LdapConfiguration config = newConfiguration();
@@ -78,7 +78,7 @@ public class LdapConnectionTests extends LdapConnectorTestBase {
         checkConnection(config);
     }
 
-    private void checkConnection(LdapConfiguration config) throws NamingException {
+    private void checkConnection(final LdapConfiguration config) throws NamingException {
         LdapConnection conn = new LdapConnection(config);
         Attributes attrs = conn.getInitialContext().getAttributes(BUGS_BUNNY_DN);
         assertEquals(BUGS_BUNNY_CN, LdapUtil.getStringAttrValue(attrs, "cn"));
@@ -111,7 +111,7 @@ public class LdapConnectionTests extends LdapConnectorTestBase {
         }
 
         config = newConfiguration();
-        config.setHost("invalid");
+        config.setHost("invalid host");
         conn = new LdapConnection(config);
         try {
             conn.test();

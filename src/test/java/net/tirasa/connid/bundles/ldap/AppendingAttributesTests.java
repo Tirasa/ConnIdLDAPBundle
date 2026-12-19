@@ -100,7 +100,10 @@ public class AppendingAttributesTests {
         assertNull(existingAttrs.get("inexistent"));
     }
 
-    private void assertHasAttribute(Attribute expected, String attrID, Attributes attrs) throws NamingException {
+    private void assertHasAttribute(
+            final Attribute expected,
+            final String attrID,
+            final Attributes attrs) throws NamingException {
         assertEquals(expected, attrs.get(attrID));
 
         assertEquals(expected, findAttrUsingEnumMore(attrs.getAll(), attrID));
@@ -177,7 +180,7 @@ public class AppendingAttributesTests {
 
         private final Attribute[] toAppend;
 
-        public AppendingAttrImpl(Attributes delegate, Attribute... toAppend) {
+        AppendingAttrImpl(final Attributes delegate, final Attribute... toAppend) {
             super(delegate);
             this.toAppend = toAppend;
         }

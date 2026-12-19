@@ -25,13 +25,13 @@ package net.tirasa.connid.bundles.ldap;
 
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import javax.naming.InvalidNameException;
 import javax.naming.ldap.LdapName;
 import net.tirasa.connid.bundles.ldap.commons.LdapConstants;
@@ -45,7 +45,6 @@ import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.EqualsHashCodeBuilder;
 import org.identityconnectors.common.StringUtil;
 import org.identityconnectors.common.security.GuardedByteArray;
-import org.identityconnectors.common.security.GuardedByteArray.Accessor;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.common.exceptions.ConfigurationException;
 import org.identityconnectors.framework.common.objects.ObjectClass;
@@ -381,22 +380,16 @@ public class LdapConfiguration extends AbstractConfiguration {
         checkSTARTTLS();
     }
 
-    protected void checkNotBlank(String value, String errorMessage) {
+    protected void checkNotBlank(final String value, final String errorMessage) {
         if (StringUtil.isBlank(value)) {
             failValidation(errorMessage);
         }
     }
 
-    protected void checkNotBlank(GuardedByteArray array, String errorMessage) {
+    protected void checkNotBlank(final GuardedByteArray array, final String errorMessage) {
         final int[] length = { 0 };
         if (array != null) {
-            array.access(new Accessor() {
-
-                @Override
-                public void access(byte[] clearBytes) {
-                    length[0] = clearBytes.length;
-                }
-            });
+            array.access(clearBytes -> length[0] = clearBytes.length);
         }
         if (length[0] == 0) {
             failValidation(errorMessage);
@@ -423,19 +416,19 @@ public class LdapConfiguration extends AbstractConfiguration {
         }
     }
 
-    protected void checkNotEmpty(Collection<?> collection, String errorMessage) {
+    protected void checkNotEmpty(final Collection<?> collection, final String errorMessage) {
         if (collection.isEmpty()) {
             failValidation(errorMessage);
         }
     }
 
-    protected void checkNotEmpty(String[] array, String errorMessage) {
+    protected void checkNotEmpty(final String[] array, final String errorMessage) {
         if (array == null || array.length < 1) {
             failValidation(errorMessage);
         }
     }
 
-    protected void checkNoBlankValues(Collection<String> collection, String errorMessage) {
+    protected void checkNoBlankValues(final Collection<String> collection, final String errorMessage) {
         for (String each : collection) {
             if (StringUtil.isBlank(each)) {
                 failValidation(errorMessage);
@@ -443,7 +436,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         }
     }
 
-    protected void checkNoBlankValues(String[] array, String errorMessage) {
+    protected void checkNoBlankValues(final String[] array, final String errorMessage) {
         for (String each : array) {
             if (StringUtil.isBlank(each)) {
                 failValidation(errorMessage);
@@ -451,7 +444,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         }
     }
 
-    protected void checkNoInvalidLdapNames(String[] array, String errorMessage) {
+    protected void checkNoInvalidLdapNames(final String[] array, final String errorMessage) {
         for (String each : array) {
             try {
                 new LdapName(each);
@@ -461,7 +454,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         }
     }
 
-    protected void checkValidScope(String scope, String errorMessage) {
+    protected void checkValidScope(final String scope, final String errorMessage) {
         switch (scope) {
             case OperationOptions.SCOPE_OBJECT:
             case OperationOptions.SCOPE_ONE_LEVEL:
@@ -472,7 +465,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         }
     }
 
-    protected void failValidation(String key, Object... args) {
+    protected void failValidation(final String key, final Object... args) {
         String message = getConnectorMessages().format(key, null, args);
         throw new ConfigurationException(message);
     }
@@ -488,7 +481,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return host;
     }
 
-    public void setHost(String host) {
+    public void setHost(final String host) {
         this.host = host;
     }
 
@@ -499,7 +492,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return port;
     }
 
-    public void setPort(int port) {
+    public void setPort(final int port) {
         this.port = port;
     }
 
@@ -510,7 +503,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return ssl;
     }
 
-    public void setSsl(boolean ssl) {
+    public void setSsl(final boolean ssl) {
         this.ssl = ssl;
     }
 
@@ -521,7 +514,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return failover.clone();
     }
 
-    public void setFailover(String... failover) {
+    public void setFailover(final String... failover) {
         this.failover = failover;
     }
 
@@ -532,7 +525,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return principal;
     }
 
-    public void setPrincipal(String principal) {
+    public void setPrincipal(final String principal) {
         this.principal = principal;
     }
 
@@ -543,7 +536,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return credentials;
     }
 
-    public void setCredentials(GuardedString credentials) {
+    public void setCredentials(final GuardedString credentials) {
         this.credentials = credentials != null ? credentials.copy() : null;
     }
 
@@ -554,7 +547,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return baseContexts.clone();
     }
 
-    public void setBaseContexts(String... baseContexts) {
+    public void setBaseContexts(final String... baseContexts) {
         this.baseContexts = baseContexts.clone();
     }
 
@@ -565,7 +558,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return passwordAttribute;
     }
 
-    public void setPasswordAttribute(String passwordAttribute) {
+    public void setPasswordAttribute(final String passwordAttribute) {
         this.passwordAttribute = passwordAttribute;
     }
 
@@ -577,8 +570,8 @@ public class LdapConfiguration extends AbstractConfiguration {
         return ldapClasses.toArray(new String[0]);
     }
 
-    public void setAccountObjectClasses(String... accountObjectClasses) {
-        accountConfig.setLdapClasses(Arrays.asList(accountObjectClasses));
+    public void setAccountObjectClasses(final String... accountObjectClasses) {
+        accountConfig.setLdapClasses(Stream.of(accountObjectClasses).toList());
     }
 
     @ConfigurationProperty(order = 10,
@@ -589,8 +582,8 @@ public class LdapConfiguration extends AbstractConfiguration {
         return shortNameLdapAttributes.toArray(new String[0]);
     }
 
-    public void setAccountUserNameAttributes(String... accountUserNameAttributes) {
-        accountConfig.setShortNameLdapAttributes(Arrays.asList(accountUserNameAttributes));
+    public void setAccountUserNameAttributes(final String... accountUserNameAttributes) {
+        accountConfig.setShortNameLdapAttributes(Stream.of(accountUserNameAttributes).toList());
     }
 
     @ConfigurationProperty(order = 11,
@@ -600,7 +593,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return userSearchScope.toString();
     }
 
-    public void setUserSearchScope(String userSearchScope) {
+    public void setUserSearchScope(final String userSearchScope) {
         this.userSearchScope = SearchScope.valueOf(userSearchScope.toLowerCase());
     }
 
@@ -611,7 +604,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return accountSearchFilter;
     }
 
-    public void setAccountSearchFilter(String accountSearchFilter) {
+    public void setAccountSearchFilter(final String accountSearchFilter) {
         this.accountSearchFilter = accountSearchFilter;
     }
 
@@ -623,8 +616,8 @@ public class LdapConfiguration extends AbstractConfiguration {
         return ldapClasses.toArray(new String[0]);
     }
 
-    public void setGroupObjectClasses(String... groupObjectClasses) {
-        groupConfig.setLdapClasses(Arrays.asList(groupObjectClasses));
+    public void setGroupObjectClasses(final String... groupObjectClasses) {
+        groupConfig.setLdapClasses(Stream.of(groupObjectClasses).toList());
     }
 
     @ConfigurationProperty(order = 14,
@@ -635,8 +628,8 @@ public class LdapConfiguration extends AbstractConfiguration {
         return shortNameLdapAttributes.toArray(new String[0]);
     }
 
-    public void setGroupNameAttributes(String... groupNameAttributes) {
-        groupConfig.setShortNameLdapAttributes(Arrays.asList(groupNameAttributes));
+    public void setGroupNameAttributes(final String... groupNameAttributes) {
+        groupConfig.setShortNameLdapAttributes(Stream.of(groupNameAttributes).toList());
     }
 
     @ConfigurationProperty(order = 15,
@@ -646,7 +639,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return groupSearchScope.toString();
     }
 
-    public void setGroupSearchScope(String groupSearchScope) {
+    public void setGroupSearchScope(final String groupSearchScope) {
         this.groupSearchScope = SearchScope.valueOf(groupSearchScope.toLowerCase());
     }
 
@@ -657,7 +650,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return groupMemberAttribute;
     }
 
-    public void setGroupMemberAttribute(String groupMemberAttribute) {
+    public void setGroupMemberAttribute(final String groupMemberAttribute) {
         this.groupMemberAttribute = groupMemberAttribute;
     }
 
@@ -668,7 +661,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return maintainLdapGroupMembership;
     }
 
-    public void setMaintainLdapGroupMembership(boolean maintainLdapGroupMembership) {
+    public void setMaintainLdapGroupMembership(final boolean maintainLdapGroupMembership) {
         this.maintainLdapGroupMembership = maintainLdapGroupMembership;
     }
 
@@ -679,7 +672,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return maintainPosixGroupMembership;
     }
 
-    public void setMaintainPosixGroupMembership(boolean maintainPosixGroupMembership) {
+    public void setMaintainPosixGroupMembership(final boolean maintainPosixGroupMembership) {
         this.maintainPosixGroupMembership = maintainPosixGroupMembership;
     }
 
@@ -690,7 +683,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return addPrincipalToNewGroups;
     }
 
-    public void setAddPrincipalToNewGroups(boolean addPrincipalToNewGroups) {
+    public void setAddPrincipalToNewGroups(final boolean addPrincipalToNewGroups) {
         this.addPrincipalToNewGroups = addPrincipalToNewGroups;
     }
 
@@ -702,8 +695,8 @@ public class LdapConfiguration extends AbstractConfiguration {
         return ldapClasses.toArray(new String[0]);
     }
 
-    public void setAnyObjectClasses(String... anyObjectClasses) {
-        anyObjectConfig.setLdapClasses(Arrays.asList(anyObjectClasses));
+    public void setAnyObjectClasses(final String... anyObjectClasses) {
+        anyObjectConfig.setLdapClasses(Stream.of(anyObjectClasses).toList());
     }
 
     @ConfigurationProperty(order = 21,
@@ -714,8 +707,8 @@ public class LdapConfiguration extends AbstractConfiguration {
         return shortNameLdapAttributes.toArray(new String[0]);
     }
 
-    public void setAnyObjectNameAttributes(String... anyObjectNameAttributes) {
-        anyObjectConfig.setShortNameLdapAttributes(Arrays.asList(anyObjectNameAttributes));
+    public void setAnyObjectNameAttributes(final String... anyObjectNameAttributes) {
+        anyObjectConfig.setShortNameLdapAttributes(Stream.of(anyObjectNameAttributes).toList());
     }
 
     @ConfigurationProperty(order = 22,
@@ -725,7 +718,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return anyObjectSearchFilter;
     }
 
-    public void setAnyObjectSearchFilter(String anyObjectSearchFilter) {
+    public void setAnyObjectSearchFilter(final String anyObjectSearchFilter) {
         this.anyObjectSearchFilter = anyObjectSearchFilter;
     }
 
@@ -736,7 +729,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return anyObjectSearchScope.toString();
     }
 
-    public void setAnyObjectSearchScope(String anyObjectSearchScope) {
+    public void setAnyObjectSearchScope(final String anyObjectSearchScope) {
         this.anyObjectSearchScope = SearchScope.valueOf(anyObjectSearchScope.toLowerCase());
     }
 
@@ -747,7 +740,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return passwordHashAlgorithm;
     }
 
-    public void setPasswordHashAlgorithm(String passwordHashAlgorithm) {
+    public void setPasswordHashAlgorithm(final String passwordHashAlgorithm) {
         this.passwordHashAlgorithm = passwordHashAlgorithm;
     }
 
@@ -758,7 +751,8 @@ public class LdapConfiguration extends AbstractConfiguration {
         return respectResourcePasswordPolicyChangeAfterReset;
     }
 
-    public void setRespectResourcePasswordPolicyChangeAfterReset(boolean respectResourcePasswordPolicyChangeAfterReset) {
+    public void setRespectResourcePasswordPolicyChangeAfterReset(
+            final boolean respectResourcePasswordPolicyChangeAfterReset) {
         this.respectResourcePasswordPolicyChangeAfterReset = respectResourcePasswordPolicyChangeAfterReset;
     }
 
@@ -769,7 +763,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return useVlvControls;
     }
 
-    public void setUseVlvControls(boolean useVlvControls) {
+    public void setUseVlvControls(final boolean useVlvControls) {
         this.useVlvControls = useVlvControls;
     }
 
@@ -780,7 +774,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return vlvSortAttribute;
     }
 
-    public void setVlvSortAttribute(String vlvSortAttribute) {
+    public void setVlvSortAttribute(final String vlvSortAttribute) {
         this.vlvSortAttribute = vlvSortAttribute;
     }
 
@@ -824,7 +818,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return readSchema;
     }
 
-    public void setReadSchema(boolean readSchema) {
+    public void setReadSchema(final boolean readSchema) {
         this.readSchema = readSchema;
     }
 
@@ -836,7 +830,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return baseContextsToSynchronize.clone();
     }
 
-    public void setBaseContextsToSynchronize(String... baseContextsToSynchronize) {
+    public void setBaseContextsToSynchronize(final String... baseContextsToSynchronize) {
         this.baseContextsToSynchronize = baseContextsToSynchronize.clone();
     }
 
@@ -847,7 +841,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return objectClassesToSynchronize.clone();
     }
 
-    public void setObjectClassesToSynchronize(String... objectClassesToSynchronize) {
+    public void setObjectClassesToSynchronize(final String... objectClassesToSynchronize) {
         this.objectClassesToSynchronize = objectClassesToSynchronize.clone();
     }
 
@@ -858,7 +852,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return attributesToSynchronize.clone();
     }
 
-    public void setAttributesToSynchronize(String... attributesToSynchronize) {
+    public void setAttributesToSynchronize(final String... attributesToSynchronize) {
         this.attributesToSynchronize = attributesToSynchronize.clone();
     }
 
@@ -869,7 +863,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return modifiersNamesToFilterOut.clone();
     }
 
-    public void setModifiersNamesToFilterOut(String... modifiersNamesToFilterOut) {
+    public void setModifiersNamesToFilterOut(final String... modifiersNamesToFilterOut) {
         this.modifiersNamesToFilterOut = modifiersNamesToFilterOut.clone();
     }
 
@@ -880,7 +874,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return accountSynchronizationFilter;
     }
 
-    public void setAccountSynchronizationFilter(String accountSynchronizationFilter) {
+    public void setAccountSynchronizationFilter(final String accountSynchronizationFilter) {
         this.accountSynchronizationFilter = accountSynchronizationFilter;
     }
 
@@ -891,7 +885,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return changeLogBlockSize;
     }
 
-    public void setChangeLogBlockSize(int changeLogBlockSize) {
+    public void setChangeLogBlockSize(final int changeLogBlockSize) {
         this.changeLogBlockSize = changeLogBlockSize;
     }
 
@@ -902,7 +896,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return changeNumberAttribute;
     }
 
-    public void setChangeNumberAttribute(String changeNumberAttribute) {
+    public void setChangeNumberAttribute(final String changeNumberAttribute) {
         this.changeNumberAttribute = changeNumberAttribute;
     }
 
@@ -913,7 +907,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return changeLogContext;
     }
 
-    public void setChangeLogContext(String changeLogContext) {
+    public void setChangeLogContext(final String changeLogContext) {
         this.changeLogContext = changeLogContext;
     }
 
@@ -924,7 +918,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return changeLogPagingSupport;
     }
 
-    public void setChangeLogPagingSupport(boolean changeLogPagingSupport) {
+    public void setChangeLogPagingSupport(final boolean changeLogPagingSupport) {
         this.changeLogPagingSupport = changeLogPagingSupport;
     }
 
@@ -935,7 +929,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return filterWithOrInsteadOfAnd;
     }
 
-    public void setFilterWithOrInsteadOfAnd(boolean filterWithOrInsteadOfAnd) {
+    public void setFilterWithOrInsteadOfAnd(final boolean filterWithOrInsteadOfAnd) {
         this.filterWithOrInsteadOfAnd = filterWithOrInsteadOfAnd;
     }
 
@@ -946,7 +940,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return removeLogEntryObjectClassFromFilter;
     }
 
-    public void setRemoveLogEntryObjectClassFromFilter(boolean removeLogEntryObjectClassFromFilter) {
+    public void setRemoveLogEntryObjectClassFromFilter(final boolean removeLogEntryObjectClassFromFilter) {
         this.removeLogEntryObjectClassFromFilter = removeLogEntryObjectClassFromFilter;
     }
 
@@ -957,7 +951,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return synchronizePasswords;
     }
 
-    public void setSynchronizePasswords(boolean synchronizePasswords) {
+    public void setSynchronizePasswords(final boolean synchronizePasswords) {
         this.synchronizePasswords = synchronizePasswords;
     }
 
@@ -968,7 +962,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return passwordAttributeToSynchronize;
     }
 
-    public void setPasswordAttributeToSynchronize(String passwordAttributeToSynchronize) {
+    public void setPasswordAttributeToSynchronize(final String passwordAttributeToSynchronize) {
         this.passwordAttributeToSynchronize = passwordAttributeToSynchronize;
     }
 
@@ -979,7 +973,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return passwordDecryptionKey;
     }
 
-    public void setPasswordDecryptionKey(GuardedByteArray passwordDecryptionKey) {
+    public void setPasswordDecryptionKey(final GuardedByteArray passwordDecryptionKey) {
         this.passwordDecryptionKey = passwordDecryptionKey != null ? passwordDecryptionKey.
                 copy() : null;
     }
@@ -991,7 +985,8 @@ public class LdapConfiguration extends AbstractConfiguration {
         return passwordDecryptionInitializationVector;
     }
 
-    public void setPasswordDecryptionInitializationVector(GuardedByteArray passwordDecryptionInitializationVector) {
+    public void setPasswordDecryptionInitializationVector(
+            final GuardedByteArray passwordDecryptionInitializationVector) {
         this.passwordDecryptionInitializationVector = passwordDecryptionInitializationVector != null
                 ? passwordDecryptionInitializationVector.copy() : null;
     }
@@ -1003,7 +998,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return statusManagementClass;
     }
 
-    public void setStatusManagementClass(String statusManagementClass) {
+    public void setStatusManagementClass(final String statusManagementClass) {
         this.statusManagementClass = statusManagementClass;
     }
 
@@ -1014,7 +1009,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return retrievePasswordsWithSearch;
     }
 
-    public void setRetrievePasswordsWithSearch(boolean retrievePasswordsWithSearch) {
+    public void setRetrievePasswordsWithSearch(final boolean retrievePasswordsWithSearch) {
         this.retrievePasswordsWithSearch = retrievePasswordsWithSearch;
     }
 
@@ -1025,7 +1020,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return dnAttribute;
     }
 
-    public void setDnAttribute(String dnAttribute) {
+    public void setDnAttribute(final String dnAttribute) {
         this.dnAttribute = dnAttribute;
     }
 
@@ -1036,7 +1031,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return groupSearchFilter;
     }
 
-    public void setGroupSearchFilter(String groupSearchFilter) {
+    public void setGroupSearchFilter(final String groupSearchFilter) {
         this.groupSearchFilter = groupSearchFilter;
     }
 
@@ -1047,7 +1042,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return readTimeout;
     }
 
-    public void setReadTimeout(long readTimeout) {
+    public void setReadTimeout(final long readTimeout) {
         this.readTimeout = readTimeout;
     }
 
@@ -1068,8 +1063,8 @@ public class LdapConfiguration extends AbstractConfiguration {
     public void setStartTLSEnabled(final boolean startTLSEnabled) {
         this.startTLSEnabled = startTLSEnabled;
     }
-    
-    public void setConnectTimeout(long connectTimeout) {
+
+    public void setConnectTimeout(final long connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
 
@@ -1080,7 +1075,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return syncStrategy;
     }
 
-    public void setSyncStrategy(String syncStrategy) {
+    public void setSyncStrategy(final String syncStrategy) {
         this.syncStrategy = syncStrategy;
     }
 
@@ -1092,7 +1087,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return fallbackSyncStrategyClass;
     }
 
-    protected void setFallbackSyncStrategyClass(Class<? extends LdapSyncStrategy> fallbackSyncStrategyClass) {
+    protected void setFallbackSyncStrategyClass(final Class<? extends LdapSyncStrategy> fallbackSyncStrategyClass) {
         this.fallbackSyncStrategyClass = fallbackSyncStrategyClass;
     }
 
@@ -1100,7 +1095,7 @@ public class LdapConfiguration extends AbstractConfiguration {
         return connectionClass;
     }
 
-    protected void setConnectionClass(Class<? extends LdapConnection> connectionClass) {
+    protected void setConnectionClass(final Class<? extends LdapConnection> connectionClass) {
         this.connectionClass = connectionClass;
     }
 
@@ -1221,9 +1216,8 @@ public class LdapConfiguration extends AbstractConfiguration {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (obj instanceof LdapConfiguration) {
-            LdapConfiguration that = (LdapConfiguration) obj;
+    public boolean equals(final Object obj) {
+        if (obj instanceof LdapConfiguration that) {
             if (this == that) {
                 return true;
             }

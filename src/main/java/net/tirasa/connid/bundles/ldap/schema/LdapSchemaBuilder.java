@@ -27,22 +27,22 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
+import net.tirasa.connid.bundles.ldap.LdapConnection;
+import net.tirasa.connid.bundles.ldap.LdapConnection.ServerType;
+import net.tirasa.connid.bundles.ldap.LdapConnector;
+import net.tirasa.connid.bundles.ldap.commons.LdapAttributeType;
+import net.tirasa.connid.bundles.ldap.commons.LdapNativeSchema;
+import net.tirasa.connid.bundles.ldap.commons.ObjectClassMappingConfig;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.framework.common.objects.AttributeInfo;
+import org.identityconnectors.framework.common.objects.AttributeInfo.Flags;
 import org.identityconnectors.framework.common.objects.ObjectClass;
 import org.identityconnectors.framework.common.objects.ObjectClassInfo;
 import org.identityconnectors.framework.common.objects.ObjectClassInfoBuilder;
 import org.identityconnectors.framework.common.objects.Schema;
 import org.identityconnectors.framework.common.objects.SchemaBuilder;
-import org.identityconnectors.framework.common.objects.AttributeInfo.Flags;
 import org.identityconnectors.framework.spi.operations.AuthenticateOp;
 import org.identityconnectors.framework.spi.operations.SyncOp;
-import net.tirasa.connid.bundles.ldap.commons.LdapAttributeType;
-import net.tirasa.connid.bundles.ldap.LdapConnection;
-import net.tirasa.connid.bundles.ldap.LdapConnector;
-import net.tirasa.connid.bundles.ldap.commons.LdapNativeSchema;
-import net.tirasa.connid.bundles.ldap.commons.ObjectClassMappingConfig;
-import net.tirasa.connid.bundles.ldap.LdapConnection.ServerType;
 
 public class LdapSchemaBuilder {
 
@@ -54,7 +54,7 @@ public class LdapSchemaBuilder {
 
     protected Schema schema;
 
-    public LdapSchemaBuilder(LdapConnection conn) {
+    public LdapSchemaBuilder(final LdapConnection conn) {
         this.conn = conn;
         this.nativeSchema = conn.createNativeSchema();
     }
@@ -85,7 +85,7 @@ public class LdapSchemaBuilder {
             if (!oci.is(ObjectClass.ACCOUNT_NAME)) {
                 schemaBld.removeSupportedObjectClass(AuthenticateOp.class, oci);
             }
-            // Since we are not sure we can detect Sun DSEE correctly, only disable sync() for servers known not 
+            // Since we are not sure we can detect Sun DSEE correctly, only disable sync() for servers known not
             // to support it.
             if (conn.getServerType() == ServerType.OPENDJ) {
                 schemaBld.removeSupportedObjectClass(SyncOp.class, oci);
@@ -102,7 +102,7 @@ public class LdapSchemaBuilder {
             schemaBld.defineObjectClass(oci);
 
             schemaBld.removeSupportedObjectClass(AuthenticateOp.class, oci);
-            // Since we are not sure we can detect Sun DSEE correctly, only disable sync() for servers known not 
+            // Since we are not sure we can detect Sun DSEE correctly, only disable sync() for servers known not
             // to support it.
             if (conn.getServerType() == ServerType.OPENDJ) {
                 schemaBld.removeSupportedObjectClass(SyncOp.class, oci);
@@ -112,8 +112,8 @@ public class LdapSchemaBuilder {
         schema = schemaBld.build();
     }
 
-    protected Set<AttributeInfo> createAttributeInfos(Collection<String> ldapClasses) {
-        Set<AttributeInfo> result = new HashSet<AttributeInfo>();
+    protected Set<AttributeInfo> createAttributeInfos(final Collection<String> ldapClasses) {
+        Set<AttributeInfo> result = new HashSet<>();
 
         Set<String> requiredAttrs = getRequiredAttributes(ldapClasses);
         Set<String> optionalAttrs = getOptionalAttributes(ldapClasses);
@@ -126,16 +126,16 @@ public class LdapSchemaBuilder {
         return result;
     }
 
-    protected Set<String> getRequiredAttributes(Collection<String> ldapClasses) {
-        Set<String> result = new HashSet<String>();
+    protected Set<String> getRequiredAttributes(final Collection<String> ldapClasses) {
+        Set<String> result = new HashSet<>();
         for (String ldapClass : ldapClasses) {
             result.addAll(nativeSchema.getRequiredAttributes(ldapClass));
         }
         return result;
     }
 
-    protected Set<String> getOptionalAttributes(Collection<String> ldapClasses) {
-        Set<String> result = new HashSet<String>();
+    protected Set<String> getOptionalAttributes(final Collection<String> ldapClasses) {
+        Set<String> result = new HashSet<>();
         for (String ldapClass : ldapClasses) {
             result.addAll(nativeSchema.getOptionalAttributes(ldapClass));
         }
@@ -143,11 +143,11 @@ public class LdapSchemaBuilder {
     }
 
     protected void addAttributeInfos(
-            Collection<String> ldapClasses,
-            Set<String> attrs,
-            Set<Flags> add,
-            Set<Flags> remove,
-            Set<AttributeInfo> toSet) {
+            final Collection<String> ldapClasses,
+            final Set<String> attrs,
+            final Set<Flags> add,
+            final Set<Flags> remove,
+            final Set<AttributeInfo> toSet) {
 
         for (String attr : attrs) {
             addAttributeInfo(ldapClasses, attr, attr, add, remove, toSet);
@@ -155,12 +155,12 @@ public class LdapSchemaBuilder {
     }
 
     protected void addAttributeInfo(
-            Collection<String> ldapClasses,
-            String ldapAttrName,
-            String realName,
-            Set<Flags> add,
-            Set<Flags> remove,
-            Set<AttributeInfo> toSet) {
+            final Collection<String> ldapClasses,
+            final String ldapAttrName,
+            final String realName,
+            final Set<Flags> add,
+            final Set<Flags> remove,
+            final Set<AttributeInfo> toSet) {
 
         LdapAttributeType attrDesc = nativeSchema.getAttributeDescription(ldapAttrName);
         if (attrDesc != null) {

@@ -52,11 +52,14 @@ import org.identityconnectors.common.logging.Log;
  * A simple, and in no way complete, way to modify an LDAP server
  * based on an LDIF file.
  */
-public class LdapModifyUtils {
+public final class LdapModifyUtils {
 
     private static final Log LOG = Log.getLog(LdapModifyUtils.class);
 
-    public static void modify(LdapConnection conn, String ldif) throws NamingException {
+    private LdapModifyUtils() {
+    }
+
+    public static void modify(final LdapConnection conn, final String ldif) throws NamingException {
         LdifParser parser = new LdifParser(ldif);
         Iterator<Line> lines = parser.iterator();
 
@@ -144,8 +147,14 @@ public class LdapModifyUtils {
         }
     }
 
-    private static void performChange(LdapConnection conn, String dn, String changeType,
-            Map<String, List<String>> added, Map<String, List<String>> deleted, String newRdn, String deleteOldRdn)
+    private static void performChange(
+            final LdapConnection conn,
+            final String dn,
+            final String changeType,
+            final Map<String, List<String>> added,
+            final Map<String, List<String>> deleted,
+            final String newRdn,
+            final String deleteOldRdn)
             throws NamingException {
 
         if ("add".equalsIgnoreCase(changeType)) {
@@ -169,7 +178,7 @@ public class LdapModifyUtils {
             addModificationItems(DirContext.ADD_ATTRIBUTE, added, modItems);
             addModificationItems(DirContext.REMOVE_ATTRIBUTE, deleted, modItems);
             LOG.ok("Modifying context {0} with attributes {1}", dn, modItems);
-            conn.getInitialContext().modifyAttributes(dn, modItems.toArray(new ModificationItem[modItems.size()]));
+            conn.getInitialContext().modifyAttributes(dn, modItems.toArray(new ModificationItem[0]));
         } else if ("delete".equalsIgnoreCase(changeType)) {
             LOG.ok("Deleting context {0}");
             conn.getInitialContext().destroySubcontext(dn);
@@ -189,7 +198,7 @@ public class LdapModifyUtils {
     }
 
     private static void addModificationItems(
-            int operation, Map<String, List<String>> map, List<ModificationItem> toList) {
+            final int operation, final Map<String, List<String>> map, final List<ModificationItem> toList) {
 
         for (Entry<String, List<String>> entry : map.entrySet()) {
             Attribute attr = new BasicAttribute(entry.getKey());

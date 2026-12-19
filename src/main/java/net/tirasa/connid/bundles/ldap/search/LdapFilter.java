@@ -1,18 +1,18 @@
-/* 
+/*
  * ====================
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS HEADER.
- * 
+ *
  * Copyright 2008-2009 Sun Microsystems, Inc. All rights reserved.
- * 
+ *
  * The contents of this file are subject to the terms of the Common Development
  * and Distribution License("CDDL") (the "License").  You may not use this file
  * except in compliance with the License.
- * 
+ *
  * You can obtain a copy of the License at
  * http://opensource.org/licenses/cddl1.php
  * See the License for the specific language governing permissions and limitations
  * under the License.
- * 
+ *
  * When distributing the Covered Code, include this CDDL Header Notice in each file
  * and include the License file at http://opensource.org/licenses/cddl1.php.
  * If applicable, add the following below this CDDL Header, with the fields
@@ -56,20 +56,20 @@ public final class LdapFilter {
     protected final String nativeFilter;
     protected final String entryDN;
 
-    public static LdapFilter forEntryDN(String entryDN) {
+    public static LdapFilter forEntryDN(final String entryDN) {
         return new LdapFilter(null, entryDN);
     }
 
-    public static LdapFilter forNativeFilter(String nativeFilter) {
+    public static LdapFilter forNativeFilter(final String nativeFilter) {
         return new LdapFilter(nativeFilter, null);
     }
 
-    protected LdapFilter(String nativeFilter, String entryDN) {
+    protected LdapFilter(final String nativeFilter, final String entryDN) {
         this.nativeFilter = nativeFilter;
         this.entryDN = entryDN;
     }
 
-    public LdapFilter withNativeFilter(String nativeFilter) {
+    public LdapFilter withNativeFilter(final String nativeFilter) {
         return new LdapFilter(nativeFilter, this.entryDN);
     }
 
@@ -87,15 +87,15 @@ public final class LdapFilter {
      * <p>If at most one of the two filters has an entry DN, the
      * result is a filter with that entry DN (if any) and a native filter
      * whose value is the native filters of the two filters "ANDed"
-     * together using the LDAP <code>&</code> operator.</p>
+     * together using the LDAP <code>&amp;</code> operator.</p>
      *
-     * <p>Otherwise, the method returns <code>null</code>.
+     * <p>Otherwise, the method returns <code>null</code>.</p>
      *
      * @param other the other filter.
      *
      * @return the two filters "ANDed" together or <code>null</code>.
      */
-    public LdapFilter and(LdapFilter other) {
+    public LdapFilter and(final LdapFilter other) {
         if (entryDN == null || other.entryDN == null) {
             return new LdapFilter(
                     combine(nativeFilter, other.nativeFilter, '&'),
@@ -112,13 +112,13 @@ public final class LdapFilter {
      * whose value is the native filters of the two filters "ORed"
      * together using the LDAP <code>|</code> filter operator.</p>
      *
-     * <p>Otherwise, the method returns <code>null</code>.
+     * <p>Otherwise, the method returns <code>null</code>.</p>
      *
      * @param other the other filter.
      *
      * @return the two filters "ORed" together or <code>null</code>.
      */
-    public LdapFilter or(LdapFilter other) {
+    public LdapFilter or(final LdapFilter other) {
         if (entryDN == null && other.entryDN == null) {
             return new LdapFilter(
                     combine(nativeFilter, other.nativeFilter, '|'), null);
@@ -126,7 +126,7 @@ public final class LdapFilter {
         return null;
     }
 
-    protected static String combine(String left, String right, char op) {
+    protected static String combine(final String left, final String right, final char op) {
         if (left != null) {
             if (right != null) {
                 StringBuilder builder = new StringBuilder();
@@ -145,9 +145,8 @@ public final class LdapFilter {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (o instanceof LdapFilter) {
-            LdapFilter that = (LdapFilter)o;
+    public boolean equals(final Object o) {
+        if (o instanceof LdapFilter that) {
             if ((nativeFilter == null) ? (that.nativeFilter != null) : !nativeFilter.equals(that.nativeFilter)) {
                 return false;
             }

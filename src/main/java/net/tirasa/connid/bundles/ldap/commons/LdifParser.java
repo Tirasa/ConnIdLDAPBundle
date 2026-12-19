@@ -32,7 +32,7 @@ public class LdifParser implements Iterable<LdifParser.Line> {
 
     private final String ldif;
 
-    public LdifParser(String ldif) {
+    public LdifParser(final String ldif) {
         this.ldif = ldif;
     }
 
@@ -74,7 +74,7 @@ public class LdifParser implements Iterable<LdifParser.Line> {
 
         private Line next;
 
-        public LineIterator(List<String> rawLines) {
+        LineIterator(final List<String> rawLines) {
             this.rawLines = rawLines.iterator();
         }
 
@@ -103,7 +103,7 @@ public class LdifParser implements Iterable<LdifParser.Line> {
             Line result = null;
             while (result == null && rawLines.hasNext()) {
                 String rawLine = rawLines.next();
-                if (rawLine.trim().length() == 0 && lastLine != ChangeSeparator.INSTANCE) {
+                if (rawLine.trim().isEmpty() && lastLine != ChangeSeparator.INSTANCE) {
                     result = ChangeSeparator.INSTANCE;
                 } else if (rawLine.startsWith("-") && lastLine != Separator.INSTANCE) {
                     result = Separator.INSTANCE;
@@ -133,13 +133,13 @@ public class LdifParser implements Iterable<LdifParser.Line> {
     public abstract static class Line {
     }
 
-    public final static class NameValue extends Line {
+    public static final class NameValue extends Line {
 
         private final String name;
 
         private final String value;
 
-        public NameValue(String name, String value) {
+        public NameValue(final String name, final String value) {
             super();
             this.name = name;
             this.value = value;
@@ -161,7 +161,7 @@ public class LdifParser implements Iterable<LdifParser.Line> {
 
     public static final class Separator extends Line {
 
-        final static Separator INSTANCE = new Separator();
+        static final Separator INSTANCE = new Separator();
 
         private Separator() {
         }
@@ -174,7 +174,7 @@ public class LdifParser implements Iterable<LdifParser.Line> {
 
     public static final class ChangeSeparator extends Line {
 
-        final static ChangeSeparator INSTANCE = new ChangeSeparator();
+        static final ChangeSeparator INSTANCE = new ChangeSeparator();
 
         private ChangeSeparator() {
         }

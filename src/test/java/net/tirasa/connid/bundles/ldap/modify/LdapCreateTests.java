@@ -32,6 +32,10 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import net.tirasa.connid.bundles.ldap.LdapConfiguration;
+import net.tirasa.connid.bundles.ldap.LdapConnectorTestBase;
+import net.tirasa.connid.bundles.ldap.MyStatusManagement;
+import net.tirasa.connid.bundles.ldap.schema.LdapSchema;
 import org.identityconnectors.common.IOUtil;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.api.ConnectorFacade;
@@ -40,15 +44,10 @@ import org.identityconnectors.framework.common.objects.AttributeBuilder;
 import org.identityconnectors.framework.common.objects.ConnectorObject;
 import org.identityconnectors.framework.common.objects.Name;
 import org.identityconnectors.framework.common.objects.ObjectClass;
+import org.identityconnectors.framework.common.objects.OperationOptions;
 import org.identityconnectors.framework.common.objects.OperationOptionsBuilder;
 import org.identityconnectors.framework.common.objects.OperationalAttributes;
 import org.identityconnectors.framework.common.objects.Uid;
-import net.tirasa.connid.bundles.ldap.LdapConfiguration;
-import net.tirasa.connid.bundles.ldap.LdapConnectorTestBase;
-import net.tirasa.connid.bundles.ldap.MyStatusManagement;
-import net.tirasa.connid.bundles.ldap.schema.LdapSchema;
-
-import org.identityconnectors.framework.common.objects.OperationOptions;
 import org.junit.jupiter.api.Test;
 
 public class LdapCreateTests extends LdapConnectorTestBase {
@@ -148,7 +147,7 @@ public class LdapCreateTests extends LdapConnectorTestBase {
         facade.delete(ObjectClass.GROUP, created.getUid(), null);
     }
 
-    private ConnectorObject doCreateGroup(ConnectorFacade facade) {
+    private ConnectorObject doCreateGroup(final ConnectorFacade facade) {
         Set<Attribute> attributes = new HashSet<>();
         Name name = new Name("cn=Another Group," + SMALL_COMPANY_DN);
         attributes.add(name);
@@ -198,7 +197,7 @@ public class LdapCreateTests extends LdapConnectorTestBase {
         facade.delete(LdapSchema.ANY_OBJECT_CLASS, created.getUid(), null);
     }
 
-    private ConnectorObject doCreateArbitrary(ConnectorFacade facade) {
+    private ConnectorObject doCreateArbitrary(final ConnectorFacade facade) {
         // Let the arbitrary object class be organization.
         Set<Attribute> attributes = new HashSet<>();
         Name name = new Name("o=Smallest," + SMALL_COMPANY_DN);
@@ -236,7 +235,7 @@ public class LdapCreateTests extends LdapConnectorTestBase {
         facade.delete(LdapSchema.ANY_OBJECT_CLASS, created.getUid(), null);
     }
 
-    private ConnectorObject doCreateDevice(ConnectorFacade facade) {
+    private ConnectorObject doCreateDevice(final ConnectorFacade facade) {
         Set<Attribute> attributes = new HashSet<>();
         Name name = new Name(DEVICE_0_DN);
         attributes.add(name);
@@ -322,7 +321,7 @@ public class LdapCreateTests extends LdapConnectorTestBase {
         assertNotNull(uid);
 
         OperationOptionsBuilder builder = new OperationOptionsBuilder();
-        builder.setAttributesToGet(Arrays.asList(new String[] { "description", OperationalAttributes.ENABLE_NAME }));
+        builder.setAttributesToGet("description", OperationalAttributes.ENABLE_NAME);
         ConnectorObject obj = facade.getObject(ObjectClass.ACCOUNT, uid, builder.build());
         assertNotNull(obj);
 

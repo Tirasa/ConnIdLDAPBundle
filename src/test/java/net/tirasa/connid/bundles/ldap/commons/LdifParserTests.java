@@ -24,6 +24,7 @@
 package net.tirasa.connid.bundles.ldap.commons;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Iterator;
@@ -69,9 +70,8 @@ public class LdifParserTests {
         assertTrue(lines.next() instanceof ChangeSeparator);
     }
 
-    private static void assertLineEquals(Line expected, NameValue value) {
-        assertTrue(expected instanceof NameValue);
-        NameValue expectedValue = (NameValue) expected;
+    private static void assertLineEquals(final Line expected, final NameValue value) {
+        NameValue expectedValue = assertInstanceOf(NameValue.class, expected);
         assertEquals(expectedValue.getName(), value.getName());
         assertEquals(expectedValue.getValue(), value.getValue());
     }
